@@ -42,6 +42,12 @@
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 222 30% 16%;
     --sidebar-ring: 217 91% 60%;
+
+    /* Sombras refinadas (profundidade profissional) */
+    --shadow-sm: 0 1px 2px 0 hsl(224 50% 2% / 0.5);
+    --shadow-md: 0 4px 12px -2px hsl(224 50% 2% / 0.55);
+    --shadow-lg: 0 12px 32px -8px hsl(224 50% 2% / 0.6);
+    --shadow-glow: 0 0 40px -8px hsl(217 91% 60% / 0.35);
   }
 
   /* Dark-first: os tokens do root JÁ são dark. O seletor .dark
@@ -79,6 +85,11 @@
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 222 30% 16%;
     --sidebar-ring: 217 91% 60%;
+
+    --shadow-sm: 0 1px 2px 0 hsl(224 50% 2% / 0.5);
+    --shadow-md: 0 4px 12px -2px hsl(224 50% 2% / 0.55);
+    --shadow-lg: 0 12px 32px -8px hsl(224 50% 2% / 0.6);
+    --shadow-glow: 0 0 40px -8px hsl(217 91% 60% / 0.35);
   }
 
   * {
@@ -87,6 +98,37 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+    font-variation-settings: "opsz" 32;
+  }
+
+  /* Scrollbar discreta e profissional */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(222 30% 20%);
+    border-radius: 8px;
+    border: 2px solid hsl(224 44% 4%);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(222 30% 28%);
+  }
+
+  /* Seleção de texto com a cor da marca */
+  ::selection {
+    background: hsl(217 91% 60% / 0.3);
+    color: hsl(210 40% 98%);
+  }
+
+  /* Focus visível acessível */
+  :focus-visible {
+    outline: 2px solid hsl(217 91% 60% / 0.7);
+    outline-offset: 2px;
   }
 }
 
@@ -107,8 +149,36 @@
     @apply border border-white/10 bg-white/5 backdrop-blur-sm;
   }
 
+  .glass-strong {
+    @apply border border-white/10 bg-card/80 backdrop-blur-xl;
+  }
+
+  .shadow-soft {
+    box-shadow: var(--shadow-md);
+  }
+
+  .shadow-elevated {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
   .animate-fade-in-up {
     animation: leadforge-fade-in-up 0.6s ease-out both;
+  }
+
+  .animate-fade-in {
+    animation: leadforge-fade-in 0.5s ease-out both;
+  }
+
+  /* Gradiente radial de fundo para heroes/auth */
+  .bg-aurora {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(217 91% 60% / 0.18), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 0%, hsl(258 90% 66% / 0.12), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 15% 10%, hsl(187 92% 53% / 0.08), transparent 55%);
   }
 }
 
@@ -120,5 +190,25 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes leadforge-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Respeito a quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

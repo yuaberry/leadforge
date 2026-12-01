@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Magnet, Package, Target, Upload, UserRound, Users } from "lucide-react";
+import { ArrowRight, Magnet, Package, Target, Upload, UserRound, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -217,7 +217,12 @@ export default async function DashboardPage() {
             <CardTitle className="text-3xl capitalize">{ctx.organization.plan}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Badge variant="secondary">Billing chega na Fase 9</Badge>
+            <Button variant="ghost" size="sm" asChild className="-ml-2 gap-1 text-muted-foreground">
+              <Link href="/settings/billing">
+                Ver detalhes do plano
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -302,7 +307,7 @@ export default async function DashboardPage() {
                 </p>
               )}
               <p className="mt-2 text-xs text-muted-foreground">
-                O acompanhamento de progresso com cada venda chega na Fase 5 (Lucro & Metas).
+                Cada venda aproxima você da sua meta — o progresso sobe automaticamente a cada comissão.
               </p>
             </div>
           </CardContent>
@@ -322,21 +327,6 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
       )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <CheckCircle2 className="size-4 text-emerald-400" aria-hidden="true" />
-            Próximas entregas
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-          <p>• Fase 6 — Campanhas de e-mail, templates e follow-up automático</p>
-          <p>• Fase 7 — WhatsApp Business oficial e inbox unificada</p>
-          <p>• Fase 8 — Discovery: buscar empresas via Google Places</p>
-          <p>• Fase 9 — Analytics de conversão, billing e hardening final</p>
-        </CardContent>
-      </Card>
     </div>
   );
 }

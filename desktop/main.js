@@ -346,7 +346,7 @@ function stopLocalServer() {
 function showSetupWindow(mode = 'first-run') {
   return new Promise((resolve) => {
     const win = new BrowserWindow({
-      width: 620,
+      width: 940,
       height: 700,
       resizable: false,
       title: 'LeadForge — Configurar',

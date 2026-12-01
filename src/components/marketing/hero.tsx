@@ -38,7 +38,7 @@ export function Hero() {
         </p>
 
         <div className="animate-fade-in-up mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button size="lg" asChild>
+          <Button size="lg" asChild className="shadow-glow">
             <Link href="/signup">Criar minha conta grátis</Link>
           </Button>
           <Button size="lg" variant="outline" asChild>
@@ -49,6 +49,22 @@ export function Hero() {
         <p className="animate-fade-in-up mt-6 text-xs text-muted-foreground">
           LGPD-first · Somente APIs oficiais · Aprovação humana · Zero spam
         </p>
+
+        {/* Faixa de confiança */}
+        <dl className="animate-fade-in-up mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-6 border-t border-white/5 pt-10 sm:grid-cols-4">
+          {[
+            { value: "100%", label: "LGPD-first" },
+            { value: "IA", label: "produto certo por lead" },
+            { value: "24/7", label: "lucro em tempo real" },
+            { value: "0", label: "spam tolerado" },
+          ].map((stat) => (
+            <div key={stat.label} className="text-center">
+              <dt className="sr-only">{stat.label}</dt>
+              <dd className="text-2xl font-bold tracking-tight text-gradient">{stat.value}</dd>
+              <dd className="mt-1 text-xs text-muted-foreground">{stat.label}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

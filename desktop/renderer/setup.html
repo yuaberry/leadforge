@@ -4,218 +4,348 @@
   <meta charset="UTF-8" />
   <title>LeadForge — Configurar</title>
   <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0d1322;
+      --surface-2: #111a2e;
+      --border: #1c2740;
+      --text: #eef2fa;
+      --text-dim: #8b96ad;
+      --text-faint: #5c677e;
+      --brand: #3b82f6;
+      --brand-2: #8b5cf6;
+      --brand-3: #22d3ee;
+      --success: #34d399;
+      --error: #f87171;
+      --radius: 14px;
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: #0a0e17;
-      color: #e8ecf4;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       display: flex;
-      align-items: flex-start;
+      align-items: stretch;
       justify-content: center;
-      min-height: 100vh;
-      padding: 1.25rem;
-      -webkit-app-region: drag;
+      overflow: hidden;
     }
-    .container {
-      width: 100%;
-      max-width: 560px;
-      -webkit-app-region: no-drag;
+    /* Aurora de fundo — identidade da marca */
+    .aurora {
+      position: fixed; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 45% at 20% -10%, rgba(59,130,246,.16), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 85% 5%, rgba(139,92,246,.13), transparent 55%),
+        radial-gradient(ellipse 45% 35% at 10% 100%, rgba(34,211,238,.07), transparent 55%);
     }
-    .logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6, #22d3ee);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 0.75rem;
-      font-size: 24px;
-      font-weight: 800;
-      color: white;
+    .grid {
+      position: fixed; inset: 0; pointer-events: none; opacity: .5;
+      background-image:
+        linear-gradient(to right, rgba(59,130,246,.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59,130,246,.05) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
     }
-    h1 { font-size: 1.25rem; letter-spacing: -0.02em; }
-    .subtitle { color: #64748b; font-size: 0.78rem; margin-bottom: 1.25rem; line-height: 1.5; }
-    .option {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 14px 16px;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      background: #121826;
-      margin-bottom: 10px;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
+
+    .shell { position: relative; display: flex; width: 100%; max-width: 860px; margin: 0 auto; }
+
+    /* ============ Painel de marca (esquerda) ============ */
+    .brand-pane {
+      display: none; flex-direction: column; justify-content: space-between;
+      width: 42%; padding: 2.5rem 2.25rem; border-right: 1px solid var(--border);
     }
-    .option:hover { border-color: #3b82f6; background: #16203a; }
-    .option.selected { border-color: #3b82f6; background: #16203a; }
-    .option-title { font-size: 0.9rem; font-weight: 600; color: #e8ecf4; }
-    .option-desc { font-size: 0.72rem; color: #64748b; margin-top: 4px; line-height: 1.45; }
-    .section { display: none; margin-top: 0.5rem; }
-    .section.visible { display: block; }
-    .field { margin-bottom: 0.75rem; }
-    label { display: block; font-size: 0.72rem; color: #94a3b8; margin-bottom: 4px; font-weight: 500; }
-    label .opt { color: #475569; font-weight: 400; }
-    input, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #1e293b;
-      border-radius: 9px;
-      background: #0a0e17;
-      color: #e8ecf4;
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
+    @media (min-width: 760px) { .brand-pane { display: flex; } }
+    .brand-mark {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
     }
-    input:focus, textarea:focus { border-color: #3b82f6; }
-    input::placeholder, textarea::placeholder { color: #475569; }
-    textarea { resize: vertical; min-height: 62px; }
-    .btn {
-      width: 100%;
-      margin-top: 8px;
-      padding: 11px 20px;
-      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2) 55%, var(--brand-3));
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 800; color: #fff;
+      box-shadow: 0 8px 24px -6px rgba(59,130,246,.5);
     }
-    .btn:hover { opacity: 0.9; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-secondary {
-      background: transparent;
-      border: 1px solid #1e293b;
-      color: #94a3b8;
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-name span {
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #67e8f9);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .btn-secondary:hover { border-color: #475569; color: #e8ecf4; }
-    .error { color: #f87171; font-size: 0.72rem; margin-top: 4px; display: none; line-height: 1.4; }
-    .hint { margin-top: 12px; font-size: 0.68rem; color: #475569; line-height: 1.5; }
-    .hint code {
-      background: #121826; padding: 1px 5px; border-radius: 4px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95em;
+    .brand-copy h1 { font-size: 26px; line-height: 1.16; letter-spacing: -0.02em; font-weight: 700; }
+    .brand-copy h1 span {
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #67e8f9);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .divider { height: 1px; background: #1e293b; margin: 1rem 0; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 0.85rem; }
+    .brand-copy p { margin-top: 14px; font-size: 13.5px; line-height: 1.65; color: var(--text-dim); }
+    .brand-list { list-style: none; margin-top: 26px; display: grid; gap: 13px; }
+    .brand-list li { display: flex; align-items: center; gap: 11px; font-size: 12.5px; color: var(--text-dim); }
+    .brand-ico {
+      width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px;
+      border: 1px solid var(--border); background: rgba(255,255,255,.04);
+      display: inline-flex; align-items: center; justify-content: center; color: #93c5fd;
+    }
+    .brand-foot {
+      border: 1px solid var(--border); background: rgba(13,19,34,.7);
+      border-radius: var(--radius); padding: 14px 16px;
+    }
+    .brand-foot p { font-size: 12px; line-height: 1.6; color: var(--text-dim); }
+    .brand-foot .who { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    .brand-foot .who .dot {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 800; color: #fff;
+    }
+    .brand-foot .who b { display: block; font-size: 12px; font-weight: 600; color: var(--text); }
+    .brand-foot .who small { font-size: 10.5px; color: var(--text-faint); }
+
+    /* ============ Formulário (direita) ============ */
+    .form-pane { flex: 1; overflow-y: auto; padding: 2rem 1.75rem; }
+    .pane-inner { max-width: 460px; margin: 0 auto; }
+    .mobile-logo { display: flex; justify-content: center; margin-bottom: 18px; }
+    @media (min-width: 760px) { .mobile-logo { display: none; } }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      color: #93c5fd; background: rgba(59,130,246,.1); border: 1px solid rgba(59,130,246,.25);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+    }
+    h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+    .subtitle { margin-top: 6px; font-size: 12.5px; line-height: 1.6; color: var(--text-dim); }
+
+    /* Cartões de modo */
+    .mode {
+      display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
+      padding: 13px 15px; margin-top: 11px; cursor: pointer;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); transition: border-color .18s, background .18s, transform .18s;
+    }
+    .mode:hover { border-color: #2c3b5e; background: var(--surface-2); }
+    .mode.selected { border-color: rgba(59,130,246,.65); background: rgba(59,130,246,.07); }
+    .mode .ico {
+      width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(59,130,246,.12); color: #93c5fd; font-size: 15px;
+    }
+    .mode b { display: block; font-size: 13.5px; font-weight: 600; }
+    .mode small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--text-dim); }
+    .mode .check {
+      margin-left: auto; align-self: center; width: 18px; height: 18px; border-radius: 999px;
+      border: 1.5px solid var(--border); flex: 0 0 18px; position: relative; transition: border-color .18s;
+    }
+    .mode.selected .check { border-color: var(--brand); background: var(--brand); }
+    .mode.selected .check::after {
+      content: ""; position: absolute; left: 4.5px; top: 1.5px;
+      width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .panel { display: none; margin-top: 14px; }
+    .panel.visible { display: block; animation: rise .3s ease-out both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* Abas */
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); padding: 4px; border-radius: 11px; }
     .tab {
-      flex: 1; padding: 7px; font-size: 0.72rem; text-align: center;
-      border: 1px solid #1e293b; border-radius: 8px; color: #64748b;
-      cursor: pointer; background: #0f1420; font-weight: 500;
+      flex: 1; padding: 7px 4px; font-size: 11.5px; font-weight: 600; text-align: center;
+      border-radius: 8px; color: var(--text-dim); cursor: pointer; border: none; background: transparent;
+      font-family: inherit; transition: color .15s, background .15s;
     }
-    .tab.active { border-color: #3b82f6; color: #e8ecf4; background: #16203a; }
+    .tab.active { color: var(--text); background: rgba(59,130,246,.14); }
+
+    /* Campos */
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 11.5px; font-weight: 600; color: #aab5c9; margin-bottom: 5px; }
+    label .opt { color: var(--text-faint); font-weight: 500; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; font-size: 12.5px; font-family: inherit;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: #080d19; color: var(--text); outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+    input::placeholder, textarea::placeholder { color: #46506b; }
+    textarea { resize: vertical; min-height: 58px; }
+    .error { display: none; margin-top: 5px; font-size: 11px; color: var(--error); }
+    .field.invalid input, .field.invalid textarea { border-color: var(--error); }
+
+    /* Botões */
+    .btn {
+      width: 100%; margin-top: 10px; padding: 12px 18px;
+      border: none; border-radius: 11px; cursor: pointer;
+      font-size: 13px; font-weight: 700; font-family: inherit; color: #fff;
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      box-shadow: 0 10px 26px -8px rgba(59,130,246,.55);
+      transition: opacity .15s, transform .15s;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: .55; cursor: progress; transform: none; }
+    .btn-ghost {
+      width: 100%; margin-top: 8px; padding: 11px 18px;
+      background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+      border-radius: 11px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .btn-ghost:hover { border-color: #2c3b5e; color: var(--text); }
+    .spinner {
+      display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-right: 7px;
+      border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 999px;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hint { margin-top: 14px; font-size: 10.5px; line-height: 1.65; color: var(--text-faint); }
+    .hint code {
+      background: var(--surface-2); padding: 1px 5px; border-radius: 4px;
+      font-family: ui-monospace, 'Cascadia Mono', Menlo, monospace; font-size: .95em;
+    }
+    .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; color: var(--text-faint); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--border); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="logo">LF</div>
-    <h1>LeadForge Desktop</h1>
-    <p class="subtitle" id="subtitle">
-      Configure como o LeadForge deve se conectar. Tudo fica salvo apenas no seu computador.
-    </p>
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="grid" aria-hidden="true"></div>
 
-    <!-- ============ MODO LOCAL ============ -->
-    <div id="localBlock">
-      <div class="option selected" onclick="selectLocal()">
-        <div class="option-title">🖥️ Servidor local (recomendado)</div>
-        <div class="option-desc">
-          Roda o LeadForge dentro do próprio app, no seu computador (porta 4210).
-          Funciona offline, sem depender de hospedagem.
-        </div>
+  <div class="shell">
+    <!-- Painel de marca -->
+    <aside class="brand-pane">
+      <div class="brand-mark">
+        <span class="brand-badge">LF</span>
+        <span class="brand-name">LEAD<span>FORGE</span></span>
       </div>
 
-      <div class="section visible" id="localSection">
-        <div class="tabs">
-          <div class="tab active" onclick="showTab('tab-required', this)">Obrigatório</div>
-          <div class="tab" onclick="showTab('tab-optional', this)">Integrações</div>
+      <div class="brand-copy">
+        <h1>Venda em massa.<br />Converta alto.<br /><span>Conquiste mais.</span></h1>
+        <p>O LeadForge encontra e qualifica leads com IA, recomenda o produto certo e mostra cada real entrando — direto na sua meta.</p>
+        <ul class="brand-list">
+          <li><span class="brand-ico">📈</span> Lucro em tempo real, comissão por comissão</li>
+          <li><span class="brand-ico">🤖</span> IA que recomenda o produto certo para cada lead</li>
+          <li><span class="brand-ico">🛡️</span> LGPD-first: consentimento e aprovação humana</li>
+        </ul>
+      </div>
+
+      <div class="brand-foot">
+        <p>“Cada venda que entra sobe a barra da minha meta. É o caminho entre o lead e o que eu quero conquistar.”</p>
+        <div class="who">
+          <span class="dot">LF</span>
+          <span><b>Yua Devs</b><small>LeadForge Desktop</small></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Formulário -->
+    <main class="form-pane">
+      <div class="pane-inner">
+        <div class="mobile-logo">
+          <span class="brand-mark"><span class="brand-badge">LF</span><span class="brand-name">LEAD<span>FORGE</span></span></span>
         </div>
 
-        <!-- Obrigatório -->
-        <div id="tab-required">
-          <div class="field">
-            <label>URL do Supabase <span class="opt">(Project Settings → API → Project URL)</span></label>
-            <input id="supabaseUrl" type="url" placeholder="https://SEU-PROJETO.supabase.co" spellcheck="false" />
-            <p class="error" id="err-supabaseUrl">Informe a URL do seu projeto Supabase.</p>
+        <div class="eyebrow">⚡ Configuração inicial</div>
+        <h2>Conecte seu LeadForge</h2>
+        <p class="subtitle">Escolha como o app vai rodar. Suas chaves ficam salvas somente neste computador.</p>
+
+        <div class="mode selected" id="modeLocal" onclick="selectMode('local')">
+          <span class="ico">🖥️</span>
+          <span>
+            <b>Servidor local</b>
+            <small>Roda o LeadForge dentro do app, no seu computador (porta 4210). Funciona offline.</small>
+          </span>
+          <span class="check" aria-hidden="true"></span>
+        </div>
+
+        <div class="mode" id="modeRemote" onclick="selectMode('remote')">
+          <span class="ico">🌐</span>
+          <span>
+            <b>Servidor remoto</b>
+            <small>Conecta a uma instância hospedada (Vercel, VPS ou da sua empresa).</small>
+          </span>
+          <span class="check" aria-hidden="true"></span>
+        </div>
+
+        <!-- Painel LOCAL -->
+        <div class="panel visible" id="panelLocal">
+          <div class="tabs">
+            <button type="button" class="tab active" onclick="showTab('required', this)">Obrigatório</button>
+            <button type="button" class="tab" onclick="showTab('optional', this)">Integrações</button>
           </div>
-          <div class="field">
-            <label>Chave anônima <span class="opt">(Project Settings → API → anon public)</span></label>
-            <input id="supabaseAnonKey" type="text" placeholder="eyJhbGciOi..." spellcheck="false" />
-            <p class="error" id="err-supabaseAnonKey">Informe a chave anônima do Supabase.</p>
+
+          <div id="tabRequired">
+            <div class="field" id="f-supabaseUrl">
+              <label>URL do Supabase <span class="opt">— Project Settings → API</span></label>
+              <input id="supabaseUrl" type="url" placeholder="https://SEU-PROJETO.supabase.co" spellcheck="false" autocomplete="off" />
+              <p class="error">Informe a URL do seu projeto Supabase.</p>
+            </div>
+            <div class="field" id="f-supabaseAnonKey">
+              <label>Chave anônima <span class="opt">— anon public</span></label>
+              <input id="supabaseAnonKey" type="text" placeholder="eyJhbGciOi..." spellcheck="false" autocomplete="off" />
+              <p class="error">Informe a chave anônima do Supabase.</p>
+            </div>
+            <div class="field" id="f-databaseUrl">
+              <label>DATABASE_URL <span class="opt">— Database → URI (modo transaction)</span></label>
+              <textarea id="databaseUrl" placeholder="postgresql://postgres.PROJETO:[SENHA]@aws-0-sao-paulo-1.pooler.supabase.com:6543/postgres" spellcheck="false"></textarea>
+              <p class="error">Informe a DATABASE_URL do seu Supabase.</p>
+            </div>
+            <div class="field" id="f-supabaseServiceRoleKey">
+              <label>Service role key <span class="opt">opcional — captura pública e webhooks</span></label>
+              <input id="supabaseServiceRoleKey" type="text" placeholder="eyJhbGciOi..." spellcheck="false" autocomplete="off" />
+            </div>
           </div>
-          <div class="field">
-            <label>DATABASE_URL <span class="opt">(Project Settings → Database → URI, modo transaction)</span></label>
-            <textarea id="databaseUrl" placeholder="postgresql://postgres.PROJETO:[SENHA]@aws-0-sao-paulo-1.pooler.supabase.com:6543/postgres" spellcheck="false"></textarea>
-            <p class="error" id="err-databaseUrl">Informe a DATABASE_URL do seu Supabase.</p>
+
+          <div id="tabOptional" style="display:none">
+            <div class="field">
+              <label>Resend API key <span class="opt">opcional — sem isso o envio é simulado</span></label>
+              <input id="resendApiKey" type="text" placeholder="re_..." spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>Remetente dos e-mails</label>
+              <input id="emailFrom" type="text" placeholder="LeadForge &lt;ola@suaempresa.com.br&gt;" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>OpenRouter API key <span class="opt">opcional — IA real</span></label>
+              <input id="openrouterApiKey" type="text" placeholder="sk-or-v1-..." spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>Google Places API key <span class="opt">opcional — discovery</span></label>
+              <input id="googlePlacesApiKey" type="text" placeholder="AIza..." spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>WhatsApp — token da Meta</label>
+              <input id="whatsappToken" type="text" placeholder="EAAG..." spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>WhatsApp — Phone Number ID</label>
+              <input id="whatsappPhoneNumberId" type="text" placeholder="123456789012345" spellcheck="false" autocomplete="off" />
+            </div>
           </div>
-          <div class="field">
-            <label>Service role key <span class="opt">(opcional — usada por captura pública e webhooks)</span></label>
-            <input id="supabaseServiceRoleKey" type="text" placeholder="eyJhbGciOi..." spellcheck="false" />
-          </div>
+
+          <button class="btn" id="btnLocal" onclick="startLocal()">
+            <span id="btnLocalLabel">Iniciar LeadForge</span>
+          </button>
           <p class="hint">
-            Suas chaves ficam somente neste computador, em arquivo com permissão restrita.
-            Nada é enviado ao Yua Devs. As migrations do banco devem estar aplicadas —
+            Nada é enviado à Yua Devs. As migrations do banco devem estar aplicadas —
             veja <code>docs/DEPLOYMENT.md</code>.
           </p>
         </div>
 
-        <!-- Integrações -->
-        <div id="tab-optional" style="display:none">
-          <div class="field">
-            <label>E-mail — Resend API key <span class="opt">(opcional — sem isso o envio é simulado)</span></label>
-            <input id="resendApiKey" type="text" placeholder="re_..." spellcheck="false" />
+        <div class="divider">ou</div>
+
+        <!-- Painel REMOTO -->
+        <div class="panel" id="panelRemote">
+          <div class="field" id="f-serverUrl">
+            <input id="serverUrl" type="url" placeholder="https://seu-servidor.com.br" spellcheck="false" autocomplete="off" />
+            <p class="error">Digite uma URL válida (começando com http).</p>
           </div>
-          <div class="field">
-            <label>E-mail — remetente</label>
-            <input id="emailFrom" type="text" placeholder="LeadForge <ola@suaempresa.com.br>" spellcheck="false" />
-          </div>
-          <div class="field">
-            <label>IA — OpenRouter API key <span class="opt">(opcional — sem isso a IA é determinística)</span></label>
-            <input id="openrouterApiKey" type="text" placeholder="sk-or-v1-..." spellcheck="false" />
-          </div>
-          <div class="field">
-            <label>Discovery — Google Places API key</label>
-            <input id="googlePlacesApiKey" type="text" placeholder="AIza..." spellcheck="false" />
-          </div>
-          <div class="field">
-            <label>WhatsApp — token da Meta</label>
-            <input id="whatsappToken" type="text" placeholder="EAAG..." spellcheck="false" />
-          </div>
-          <div class="field">
-            <label>WhatsApp — Phone Number ID</label>
-            <input id="whatsappPhoneNumberId" type="text" placeholder="123456789012345" spellcheck="false" />
-          </div>
+          <button class="btn" id="btnRemote" onclick="connectRemote()">Conectar ao servidor</button>
         </div>
 
-        <button class="btn" id="btnLocal" onclick="startLocal()">Iniciar LeadForge</button>
-        <button class="btn btn-secondary" onclick="cancel()">Cancelar</button>
+        <button class="btn-ghost" onclick="cancel()">Cancelar</button>
+
+        <p class="hint">
+          O app verifica automaticamente se o servidor é o LeadForge (via <code>/api/health</code>)
+          antes de abrir — evita conectar em outra aplicação por engano.
+        </p>
       </div>
-    </div>
-
-    <div class="divider"></div>
-
-    <!-- ============ MODO REMOTO ============ -->
-    <div class="option" onclick="showRemote()">
-      <div class="option-title">🌐 Servidor remoto</div>
-      <div class="option-desc">
-        Conecta a uma instância LeadForge hospedada (ex.: Vercel, VPS, sua empresa).
-      </div>
-    </div>
-
-    <div class="section" id="remoteSection">
-      <div class="field">
-        <input id="serverUrl" type="url" placeholder="https://seu-servidor.com.br" spellcheck="false" />
-        <p class="error" id="err-serverUrl">Digite uma URL válida (começando com http).</p>
-      </div>
-      <button class="btn" onclick="connectRemote()">Conectar</button>
-    </div>
-
-    <p class="hint">
-      O app verifica automaticamente se o servidor é o LeadForge (via <code>/api/health</code>)
-      antes de abrir — evita conectar em outra aplicação por engano.
-    </p>
+    </main>
   </div>
 
   <script>
@@ -224,17 +354,27 @@
       'resendApiKey', 'emailFrom', 'openrouterApiKey', 'googlePlacesApiKey',
       'whatsappToken', 'whatsappPhoneNumberId',
     ];
+    let currentMode = 'local';
+
+    function selectMode(mode) {
+      currentMode = mode;
+      document.getElementById('modeLocal').classList.toggle('selected', mode === 'local');
+      document.getElementById('modeRemote').classList.toggle('selected', mode === 'remote');
+      document.getElementById('panelLocal').classList.toggle('visible', mode === 'local');
+      document.getElementById('panelRemote').classList.toggle('visible', mode === 'remote');
+    }
 
     function showTab(id, el) {
-      document.getElementById('tab-required').style.display = id === 'tab-required' ? '' : 'none';
-      document.getElementById('tab-optional').style.display = id === 'tab-optional' ? '' : 'none';
+      document.getElementById('tabRequired').style.display = id === 'required' ? '' : 'none';
+      document.getElementById('tabOptional').style.display = id === 'optional' ? '' : 'none';
       document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
       el.classList.add('active');
     }
 
-    function showError(id, show) {
-      const el = document.getElementById('err-' + id);
-      if (el) el.style.display = show ? 'block' : 'none';
+    function setInvalid(field, invalid) {
+      document.getElementById('f-' + field).classList.toggle('invalid', invalid);
+      const err = document.querySelector('#f-' + field + ' .error');
+      if (err) err.style.display = invalid ? 'block' : 'none';
     }
 
     function collectConfig() {
@@ -246,50 +386,34 @@
       return cfg;
     }
 
-    function selectLocal() {
-      document.getElementById('localSection').classList.add('visible');
-      document.getElementById('remoteSection').classList.remove('visible');
-      document.getElementById('btnLocal').focus();
-    }
-
-    function showRemote() {
-      document.getElementById('remoteSection').classList.add('visible');
-      document.getElementById('serverUrl').focus();
-    }
-
     function startLocal() {
       const cfg = collectConfig();
       let valid = true;
 
-      if (!cfg.supabaseUrl || !/^https?:\/\//.test(cfg.supabaseUrl)) {
-        showError('supabaseUrl', true); valid = false;
-      } else showError('supabaseUrl', false);
-
-      if (!cfg.supabaseAnonKey) {
-        showError('supabaseAnonKey', true); valid = false;
-      } else showError('supabaseAnonKey', false);
-
-      if (!cfg.databaseUrl || !/^postgres(ql)?:\/\//.test(cfg.databaseUrl)) {
-        showError('databaseUrl', true); valid = false;
-      } else showError('databaseUrl', false);
-
+      setInvalid('supabaseUrl', !(cfg.supabaseUrl && /^https?:\/\//.test(cfg.supabaseUrl)));
+      setInvalid('supabaseAnonKey', !cfg.supabaseAnonKey);
+      setInvalid('databaseUrl', !(cfg.databaseUrl && /^postgres(ql)?:\/\//.test(cfg.databaseUrl)));
+      valid = document.querySelectorAll('.field.invalid').length === 0;
       if (!valid) return;
 
       const btn = document.getElementById('btnLocal');
       btn.disabled = true;
-      btn.textContent = 'Iniciando...';
+      btn.innerHTML = '<span class="spinner"></span>Iniciando servidor…';
       window.leadforge.modeLocal(cfg);
     }
 
     function connectRemote() {
       const url = document.getElementById('serverUrl').value.trim();
-      if (url && /^https?:\/\//.test(url)) {
-        showError('serverUrl', false);
-        window.leadforge.modeRemote(url);
-      } else {
-        showError('serverUrl', true);
+      const ok = /^https?:\/\//.test(url);
+      setInvalid('serverUrl', !ok);
+      if (!ok) {
         document.getElementById('serverUrl').focus();
+        return;
       }
+      const btn = document.getElementById('btnRemote');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Verificando servidor…';
+      window.leadforge.modeRemote(url);
     }
 
     function cancel() {
@@ -299,6 +423,7 @@
     document.getElementById('serverUrl').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') connectRemote();
     });
+    document.getElementById('supabaseUrl').focus();
   </script>
 </body>
 </html>

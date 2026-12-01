@@ -29,7 +29,7 @@ export default async function ProductsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Produtos</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Catálogo do seu negócio — autorais e de afiliado. A IA usa isto para recomendar
-            ofertas (Fase 4).
+            a oferta certa para cada lead.
           </p>
         </div>
         <Button asChild className="gap-2">

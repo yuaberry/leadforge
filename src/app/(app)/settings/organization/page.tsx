@@ -41,7 +41,7 @@ export default async function OrganizationSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Plano</CardTitle>
-          <CardDescription>Cobrança e limites chegam na Fase 9 (Stripe).</CardDescription>
+          <CardDescription>Seu plano atual e os limites de uso da organização.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Badge variant="secondary" className="capitalize">{ctx.organization.plan}</Badge>
@@ -63,7 +63,7 @@ export default async function OrganizationSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Configurações do onboarding</CardTitle>
-          <CardDescription>Editáveis novamente em breve (Fase 3+).</CardDescription>
+          <CardDescription>Resumo das escolhas feitas na configuração inicial.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>• Onboarding: {settings.onboardedAt ? "concluído" : "pendente"}</p>

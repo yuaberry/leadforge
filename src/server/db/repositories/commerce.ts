@@ -302,3 +302,118 @@ export async function salesTotals(db: AnyDb, organizationId: string) {
     row ?? { paidCount: 0, paidCommission: 0, paidRevenue: 0, refundedCount: 0 }
   );
 }
+
+// ---------- Dashboard por plataforma (Kiwify, Kirvano, Hotmart...) ----------
+
+export type PlatformStats = {
+  platform: string;
+  integrationCount: number;
+  paidCount: number;
+  paidRevenue: number;
+  paidCommission: number;
+  refundedCount: number;
+  refundedAmount: number;
+  lastSaleAt: string | null;
+};
+
+/** Agregados por plataforma — o card de cada checkout conectada. */
+export async function salesByPlatform(db: AnyDb, organizationId: string): Promise<PlatformStats[]> {
+  const rows = await db
+    .select({
+      platform: sales.platform,
+      paidCount: sql<number>`count(*) filter (where ${sales.status} = 'paid')`.mapWith(Number),
+      paidRevenue: sql<number>`coalesce(sum(${sales.amount}) filter (where ${sales.status} = 'paid'), 0)`.mapWith(Number),
+      paidCommission: sql<number>`coalesce(sum(${sales.commissionAmount}) filter (where ${sales.status} = 'paid'), 0)`.mapWith(Number),
+      refundedCount: sql<number>`count(*) filter (where ${sales.status} = 'refunded')`.mapWith(Number),
+      refundedAmount: sql<number>`coalesce(sum(${sales.amount}) filter (where ${sales.status} = 'refunded'), 0)`.mapWith(Number),
+      lastSaleAt: sql<string | null>`max(${sales.occurredAt}) filter (where ${sales.status} = 'paid')`,
+    })
+    .from(sales)
+    .where(eq(sales.organizationId, organizationId))
+    .groupBy(sales.platform);
+
+  // Integrações cadastradas (contagem separada — tabelas diferentes).
+  const integrationRows = await db
+    .select({ platform: schema.commerceIntegrations.platform, total: sql<number>`count(*)`.mapWith(Number) })
+    .from(schema.commerceIntegrations)
+    .where(eq(schema.commerceIntegrations.organizationId, organizationId))
+    .groupBy(schema.commerceIntegrations.platform);
+
+  const integrationByPlatform = new Map(integrationRows.map((r) => [r.platform, Number(r.total)]));
+
+  return rows.map((row) => ({
+    platform: row.platform,
+    integrationCount: integrationByPlatform.get(row.platform) ?? 0,
+    paidCount: Number(row.paidCount),
+    paidRevenue: Number(row.paidRevenue),
+    paidCommission: Number(row.paidCommission),
+    refundedCount: Number(row.refundedCount),
+    refundedAmount: Number(row.refundedAmount),
+    lastSaleAt: row.lastSaleAt,
+  }));
+}
+
+/** Série mensal de receita paga por plataforma (últimos N meses). */
+export async function revenueByPlatformMonthly(
+  db: AnyDb,
+  organizationId: string,
+  months = 6
+): Promise<{ month: string; [platform: string]: string | number | null }[]> {
+  const since = new Date();
+  since.setMonth(since.getMonth() - months);
+  since.setDate(1);
+  since.setHours(0, 0, 0, 0);
+
+  const rows = await db
+    .select({
+      month: sql<string>`to_char(date_trunc('month', ${sales.occurredAt}), 'YYYY-MM')`,
+      platform: sales.platform,
+      revenue: sql<number>`coalesce(sum(${sales.amount}), 0)`.mapWith(Number),
+    })
+    .from(sales)
+    .where(
+      and(
+        eq(sales.organizationId, organizationId),
+        eq(sales.status, "paid"),
+        sql`${sales.occurredAt} >= ${since.toISOString()}`
+      )
+    )
+    .groupBy(sql`date_trunc('month', ${sales.occurredAt})`, sales.platform)
+    .orderBy(sql`date_trunc('month', ${sales.occurredAt})`);
+
+  // Matriz mês × plataforma (meses sem venda ficam com 0).
+  const monthKeys = [...new Set(rows.map((r) => r.month))].sort();
+  const platformKeys = [...new Set(rows.map((r) => r.platform))].sort();
+
+  return monthKeys.map((month) => {
+    const point: { month: string; [platform: string]: string | number | null } = { month };
+    for (const platform of platformKeys) {
+      point[platform] = rows.find((r) => r.month === month && r.platform === platform)?.revenue ?? 0;
+    }
+    return point;
+  });
+}
+
+/** Últimas vendas com nome da plataforma para a tabela do dashboard. */
+export async function listRecentSalesByPlatform(
+  db: AnyDb,
+  organizationId: string,
+  limit = 8
+) {
+  return db
+    .select({
+      id: sales.id,
+      platform: sales.platform,
+      status: sales.status,
+      amount: sales.amount,
+      commissionAmount: sales.commissionAmount,
+      customerName: sales.customerName,
+      productName: products.name,
+      occurredAt: sales.occurredAt,
+    })
+    .from(sales)
+    .leftJoin(products, eq(products.id, sales.productId))
+    .where(eq(sales.organizationId, organizationId))
+    .orderBy(desc(sales.occurredAt))
+    .limit(limit);
+}

@@ -1,6 +1,6 @@
 {
   "name": "leadforge-desktop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "LeadForge Desktop — Find. Qualify. Personalize. Convert.",
   "main": "main.js",
   "author": {
@@ -34,15 +34,7 @@
       "renderer/**/*",
       "icons/**/*"
     ],
-    "extraResources": [
-      {
-        "from": "server",
-        "to": "app/server",
-        "filter": [
-          "**/*"
-        ]
-      }
-    ],
+    "afterPack": "scripts/after-pack.js",
     "icon": "icons/icon.png",
     "linux": {
       "target": [

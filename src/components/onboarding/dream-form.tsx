@@ -60,7 +60,7 @@ export function DreamForm() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Na Fase 5, cada venda registrada alimenta automaticamente o progresso desta meta.
+        Cada venda registrada alimenta automaticamente o progresso desta meta.
       </p>
 
       <div className="flex flex-col gap-2 sm:flex-row">

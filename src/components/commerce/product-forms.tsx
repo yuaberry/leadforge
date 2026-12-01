@@ -180,7 +180,7 @@ export function ProductForm({
           id="targetAudience"
           name="targetAudience"
           defaultValue={defaults?.targetAudience ?? ""}
-          placeholder="Quem deve comprar isto (a IA usa na Fase 4)"
+          placeholder="Quem deve comprar isto (a IA usa para recomendar)"
         />
       </div>
 

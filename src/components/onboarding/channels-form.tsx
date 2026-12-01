@@ -12,12 +12,12 @@ const CHANNELS = [
   {
     id: "email",
     title: "E-mail",
-    hint: "Campanhas de e-mail com Resend/SES (Fase 6)",
+    hint: "Campanhas de e-mail com follow-up e aprovação humana",
   },
   {
     id: "whatsapp",
     title: "WhatsApp",
-    hint: "WhatsApp Business Cloud API oficial (Fase 7)",
+    hint: "WhatsApp Business Cloud API oficial, com opt-out automático",
   },
 ] as const;
 

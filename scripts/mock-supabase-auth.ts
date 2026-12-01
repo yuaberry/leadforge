@@ -188,18 +188,21 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
   const path = url.pathname;
   const method = request.method ?? "GET";
 
-  const reply = (result: Response) => {
+  const reply = async (result: Response) => {
     const headers: Record<string, string> = {};
     result.headers.forEach((value, key) => {
       headers[key] = value;
     });
+    // O body de uma Response (fetch) é um ReadableStream — precisa ser
+    // materializado como texto antes de escrever no http.ServerResponse.
+    const text = result.status === 204 ? "" : await result.text();
     response.writeHead(result.status, headers);
-    response.end(result.status === 204 ? undefined : result.body);
+    response.end(result.status === 204 ? undefined : text);
   };
 
   try {
     if (method === "OPTIONS") {
-      reply(json({}, 204));
+      await reply(json({}, 204));
       return;
     }
 
@@ -212,10 +215,10 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
         const claims = decodeJwt(String(body.refresh_token ?? ""));
         const user = claims?.sub ? users.get(String(claims.sub)) : undefined;
         if (!user) {
-          reply(error("Invalid Refresh Token: Refresh Token Not Found", 400, "refresh_token_not_found"));
+          await reply(error("Invalid Refresh Token: Refresh Token Not Found", 400, "refresh_token_not_found"));
           return;
         }
-        reply(json(sessionFor(user)));
+        await reply(json(sessionFor(user)));
         return;
       }
 
@@ -225,13 +228,13 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
       const user = findUserByEmail(email);
 
       if (!user || passwords.get(user.id) !== password) {
-        reply(error("Invalid login credentials", 400, "invalid_credentials"));
+        await reply(error("Invalid login credentials", 400, "invalid_credentials"));
         return;
       }
 
       user.last_sign_in_at = new Date().toISOString();
       await ensureAuthUser(user);
-      reply(json(sessionFor(user)));
+      await reply(json(sessionFor(user)));
       return;
     }
 
@@ -243,11 +246,11 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
       const metadata = (body.data ?? {}) as Record<string, unknown>;
 
       if (!email || password.length < 6) {
-        reply(error("Password should be at least 6 characters", 422, "weak_password"));
+        await reply(error("Password should be at least 6 characters", 422, "weak_password"));
         return;
       }
       if (findUserByEmail(email)) {
-        reply(error("User already registered", 422, "user_already_exists"));
+        await reply(error("User already registered", 422, "user_already_exists"));
         return;
       }
 
@@ -274,7 +277,7 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
       passwords.set(user.id, password);
       await ensureAuthUser(user);
 
-      reply(json(sessionFor(user)));
+      await reply(json(sessionFor(user)));
       return;
     }
 
@@ -285,28 +288,28 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
       const claims = decodeJwt(token);
       const user = claims?.sub ? users.get(String(claims.sub)) : undefined;
       if (!user) {
-        reply(error("Invalid JWT", 401, "invalid_jwt"));
+        await reply(error("Invalid JWT", 401, "invalid_jwt"));
         return;
       }
-      reply(json(publicUser(user)));
+      await reply(json(publicUser(user)));
       return;
     }
 
     // ---------- logout ----------
     if (path === "/auth/v1/logout") {
-      reply(json({}, 204));
+      await reply(json({}, 204));
       return;
     }
 
     if (path === "/auth/v1/health") {
-      reply(json({ version: "local-mock", name: "LeadForge Local Auth" }));
+      await reply(json({ version: "local-mock", name: "LeadForge Local Auth" }));
       return;
     }
 
-    reply(error(`Rota não suportada pelo mock: ${method} ${path}`, 404, "not_found"));
+    await reply(error(`Rota não suportada pelo mock: ${method} ${path}`, 404, "not_found"));
   } catch (erro) {
     console.error("[mock-supabase-auth] erro:", erro);
-    reply(error("Erro interno do mock", 500, "internal_error"));
+    await reply(error("Erro interno do mock", 500, "internal_error"));
   }
 }
 

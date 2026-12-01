@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <Card className="border-white/10 bg-card/80 backdrop-blur">
+    <Card className="glass-strong shadow-elevated">
       <CardHeader>
-        <CardTitle>Entrar na sua conta</CardTitle>
+        <CardTitle className="text-2xl">Entrar na sua conta</CardTitle>
         <CardDescription>Bem-vindo de volta. Suas metas estão esperando.</CardDescription>
       </CardHeader>
       <CardContent>

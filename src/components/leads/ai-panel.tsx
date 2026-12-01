@@ -230,7 +230,7 @@ export function DraftCard({
       </form>
 
       <p className="mt-2 text-[11px] text-muted-foreground/70">
-        Envio automatizado chega na Fase 6 (campanhas) — por ora, copie e envie pelo seu canal.
+        Revise a mensagem e envie pelo seu canal — ou crie uma campanha com follow-up automático.
       </p>
     </div>
   );

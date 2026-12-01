@@ -68,7 +68,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Se
         <CardContent className="p-0">
           {items.length === 0 ? (
             <p className="px-6 py-16 text-center text-sm text-muted-foreground">
-              Nenhuma empresa ainda — elas nascem de importações, cadastro de leads e descoberta (Fase 8).
+              Nenhuma empresa ainda — elas nascem de importações, cadastro de leads e descoberta de empresas.
             </p>
           ) : (
             <div className="divide-y divide-border">

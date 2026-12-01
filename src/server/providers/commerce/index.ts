@@ -1,10 +1,12 @@
 import { CommerceParseError, type CommercePlatform, type CommerceProvider } from "./types";
 import { kiwifyProvider } from "./kiwify";
 import { kirvanoProvider } from "./kirvano";
+import { hotmartProvider } from "./hotmart";
 
 const PROVIDERS: Partial<Record<CommercePlatform, CommerceProvider>> = {
   kiwify: kiwifyProvider,
   kirvano: kirvanoProvider,
+  hotmart: hotmartProvider,
 };
 
 export function getCommerceProvider(platform: string): CommerceProvider {

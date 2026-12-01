@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Store } from "lucide-react";
 
 import { IntegrationForm, WebhookUrl } from "@/components/commerce/integration-forms";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireOrgContext } from "@/server/auth/session";
 import { listIntegrations } from "@/server/db/repositories/commerce";
@@ -17,7 +20,12 @@ const SETUP_HINTS: Record<string, string> = {
     "No painel Kiwify: Configurações → Webhooks (ou Integrações) → adicione a URL abaixo para os eventos de pedido (order.paid, order.refunded...).",
   kirvano:
     "No painel Kirvano: Configurações → Webhooks/Notificações → cole a URL abaixo para os eventos de venda e reembolso.",
+  hotmart:
+    "No painel Hotmart: Ferramentas → Webhooks (Cloud API) → cadastre a URL abaixo para os eventos PURCHASE_APPROVED, PURCHASE_REFUNDED e PURCHASE_COMPLETE.",
 };
+
+/** Plataformas com parser de webhook implementado. */
+const SUPPORTED_PLATFORMS = ["kiwify", "kirvano", "hotmart"];
 
 export default async function IntegrationsPage() {
   const ctx = await requireOrgContext();
@@ -28,11 +36,19 @@ export default async function IntegrationsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Integrações</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Conecte seus checkouts — as vendas caem aqui automaticamente.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Integrações</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Conecte seus checkouts — as vendas caem aqui automaticamente.
+          </p>
+        </div>
+        <Button asChild variant="outline" className="gap-2">
+          <Link href="/platforms">
+            <Store className="size-4" aria-hidden="true" />
+            Ver dashboard
+          </Link>
+        </Button>
       </div>
 
       <Card>
@@ -40,8 +56,8 @@ export default async function IntegrationsPage() {
           <CardTitle>Nova integração de checkout</CardTitle>
           <CardDescription>
             Cada integração tem um token de webhook próprio (isolamento por organização).
-            Hotmart/Eduzz/Braip/Monetizze chegam em fases seguintes; Kiwify e Kirvano já
-            processam vendas.
+            Kiwify, Kirvano e Hotmart já processam vendas; Eduzz/Braip/Monetizze chegam em
+            fases seguintes.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -59,7 +75,7 @@ export default async function IntegrationsPage() {
             const label =
               COMMERCE_PLATFORMS.find((p) => p.value === integration.platform)?.label ??
               integration.platform;
-            const supported = ["kiwify", "kirvano"].includes(integration.platform);
+            const supported = SUPPORTED_PLATFORMS.includes(integration.platform);
             return (
               <Card key={integration.id}>
                 <CardHeader className="pb-3">
@@ -67,7 +83,7 @@ export default async function IntegrationsPage() {
                     {integration.name}
                     <Badge variant="secondary">{label}</Badge>
                     <Badge variant={supported ? "success" : "warning"}>
-                      {supported ? "Processando vendas" : "Webhook em breve"}
+                      {supported ? "Processando vendas" : "Integração disponível"}
                     </Badge>
                   </CardTitle>
                   {supported && (

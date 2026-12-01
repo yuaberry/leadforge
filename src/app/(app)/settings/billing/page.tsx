@@ -34,8 +34,8 @@ export default async function BillingPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Billing</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Uso da sua organização e limites do plano. O Stripe entra em breve — por ora os
-          limites já são aplicados automaticamente.
+          Uso da sua organização e limites do plano. Os limites são aplicados
+          automaticamente para manter a operação saudável.
         </p>
       </div>
 
@@ -81,7 +81,7 @@ export default async function BillingPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Planos</CardTitle>
-          <CardDescription>Upgrade via Stripe em preparo — os limites já rodam.</CardDescription>
+          <CardDescription>Compare os planos e os limites de cada um.</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">

@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function SignupPage() {
   return (
-    <Card className="border-white/10 bg-card/80 backdrop-blur">
+    <Card className="glass-strong shadow-elevated">
       <CardHeader>
-        <CardTitle>Criar sua conta</CardTitle>
+        <CardTitle className="text-2xl">Criar sua conta</CardTitle>
         <CardDescription>
           Comece a forjar suas vendas — o primeiro passo para a conquista.
         </CardDescription>

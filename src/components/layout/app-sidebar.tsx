@@ -17,6 +17,7 @@ import {
   Plug,
   Search,
   Send,
+  Store,
   Target,
   TrendingUp,
   Upload,
@@ -29,6 +30,7 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/layout/logo";
+import { ORG_ROLES, type MemberRoleKey } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: typeof LayoutDashboard }[] }[] = [
@@ -48,6 +50,7 @@ const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: t
     items: [
       { href: "/products", label: "Produtos", icon: CircleDollarSign },
       { href: "/sales", label: "Vendas", icon: TrendingUp },
+      { href: "/platforms", label: "Plataformas", icon: Store },
       { href: "/profit", label: "Lucro", icon: Wallet },
       { href: "/goals", label: "Metas", icon: Target },
       { href: "/analytics", label: "Analytics", icon: LineChart },
@@ -96,10 +99,10 @@ export function AppSidebar({
         <Logo />
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto p-4">
+      <nav className="flex-1 space-y-6 overflow-y-auto p-4 pb-8">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+            <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/40">
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -110,14 +113,28 @@ export function AppSidebar({
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                      "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
                       active
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                        : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+                        ? "bg-gradient-to-r from-primary/15 via-primary/8 to-transparent text-foreground"
+                        : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
                     )}
                   >
-                    <item.icon className="size-4" aria-hidden="true" />
+                    {/* Indicador do item ativo — barra com gradiente da marca */}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-gradient-to-b from-blue-400 via-violet-400 to-cyan-300"
+                      />
+                    )}
+                    <item.icon
+                      className={cn(
+                        "size-4 shrink-0 transition-colors",
+                        active ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground"
+                      )}
+                      aria-hidden="true"
+                    />
                     {item.label}
                   </Link>
                 );
@@ -128,14 +145,14 @@ export function AppSidebar({
 
         {COMING_SOON.length > 0 && (
           <div>
-            <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+            <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/40">
               Em breve
             </p>
             <div className="space-y-0.5">
               {COMING_SOON.map((item) => (
                 <div
                   key={item.label}
-                  className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-muted-foreground/40"
+                  className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground/40"
                   title={`Chega na ${item.phase}`}
                 >
                   <Lock className="size-3.5" aria-hidden="true" />
@@ -151,9 +168,20 @@ export function AppSidebar({
       </nav>
 
       <div className="border-t border-sidebar-border p-4">
-        <div className="rounded-lg bg-sidebar-accent/50 p-3 text-xs">
-          <p className="font-semibold capitalize">{plan}</p>
-          <p className="mt-0.5 text-muted-foreground">Seu papel: {role}</p>
+        <div className="relative overflow-hidden rounded-xl border border-primary/20 bg-gradient-to-br from-primary/12 via-card to-card p-3.5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-6 -top-6 size-20 rounded-full bg-primary/15 blur-2xl"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold capitalize">{plan}</p>
+            <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-secondary-foreground">
+              {ORG_ROLES[role as MemberRoleKey] ?? role}
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+            Plano da organização ativa
+          </p>
         </div>
       </div>
     </aside>
