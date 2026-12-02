@@ -21,7 +21,9 @@ const http = require('http');
 const os = require('os');
 
 const LEADFORGE_PORT = Number(process.env.LEADFORGE_PORT || 4210);
-const LEADFORGE_LOCAL_URL = `http://127.0.0.1:${LEADFORGE_PORT}`;
+// localhost (e não 127.0.0.1): mantém o domínio alinhado ao NEXT_PUBLIC_APP_URL
+// do build, para que os cookies de sessão/PKCE sejam compartilhados no fluxo OAuth.
+const LEADFORGE_LOCAL_URL = `http://localhost:${LEADFORGE_PORT}`;
 const HEALTH_TIMEOUT = 5000;
 const SERVER_BOOT_TIMEOUT = 60_000;
 
@@ -472,12 +474,39 @@ function createMainWindow(url) {
     return { action: 'deny' };
   });
 
-  // nunca navega para fora da própria app
-  mainWindow.webContents.on('will-navigate', (event, targetUrl) => {
-    if (!targetUrl.startsWith(url)) {
-      event.preventDefault();
-      shell.openExternal(targetUrl);
+  // Navegação OAuth (Google/GitHub/Supabase) precisa acontecer DENTRO da
+  // janela para os cookies de sessão funcionarem. Links externos abrem no
+  // navegador do sistema.
+  const config = getConfig();
+  const supabaseHost = (() => {
+    try {
+      return config.supabaseUrl ? new URL(config.supabaseUrl).host : null;
+    } catch {
+      return null;
     }
+  })();
+  const OAUTH_HOSTS = ['accounts.google.com', 'github.com', 'supabase.co', 'supabase.io'];
+
+  mainWindow.webContents.on('will-navigate', (event, targetUrl) => {
+    if (targetUrl.startsWith(url)) return; // dentro do app — permite
+
+    let host = null;
+    try {
+      host = new URL(targetUrl).host;
+    } catch {
+      event.preventDefault();
+      return;
+    }
+
+    const isSupabase = supabaseHost && host === supabaseHost;
+    const isOAuthProvider = OAUTH_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+    if (isSupabase || isOAuthProvider) {
+      return; // fluxo OAuth acontece dentro da janela
+    }
+
+    // Qualquer outro link externo abre no navegador do sistema.
+    event.preventDefault();
+    shell.openExternal(targetUrl);
   });
 
   mainWindow.on('closed', () => {

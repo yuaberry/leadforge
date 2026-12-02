@@ -31,7 +31,11 @@ export async function signInWithOAuthAction(provider: OAuthProvider): Promise<vo
   const headerStore = await headers();
   const host = headerStore.get("host");
   const protocol = headerStore.get("x-forwarded-proto") ?? "http";
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? `${protocol}://${host}`;
+  // A origem DEVE ser o host da requisição (o domínio que o usuário está
+  // acessando). Usar NEXT_PUBLIC_APP_URL (inlined no build) quebrava o PKCE
+  // no app desktop: o cookie do code_verifier era salvo em 127.0.0.1 e o
+  // callback ia para localhost — domínios diferentes, cookie não encontrado.
+  const origin = host ? `${protocol}://${host}` : (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:4210");
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
