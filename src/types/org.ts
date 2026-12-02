@@ -33,7 +33,21 @@ export type OrgSettings = {
   onboardedAt: string | null;
   scoreWeights: OrgScoreWeights;
   goalSettings: OrgGoalSettings;
+  /** Contato para notificações de vendas/metas (e-mail + WhatsApp). */
+  contact: OrgContact;
+  /** CNPJ (empresa) ou autônomo (pessoa física) — muda a tabela de taxas. */
+  accountType: AccountType;
 };
+
+export type OrgContact = {
+  /** E-mail que recebe as notificações (default: e-mail do owner). */
+  email: string | null;
+  /** WhatsApp para avisos de venda/meta (E.164 sem "+": 5511999999999). */
+  phone: string | null;
+};
+
+/** company = CNPJ · individual = autônomo (pessoa física). */
+export type AccountType = "company" | "individual";
 
 /** Pesos de scoring — chaves de ScoreWeightKey com valores 0..100. */
 export type OrgScoreWeights = Record<string, number>;
@@ -47,6 +61,8 @@ export const DEFAULT_ORG_SETTINGS: OrgSettings = {
   onboardedAt: null,
   scoreWeights: {},
   goalSettings: { autoAllocatePercent: 0, targetGoalId: null },
+  contact: { email: null, phone: null },
+  accountType: "individual",
 };
 
 /** Categorias sugeridas no onboarding (o usuário pode escolher qualquer uma). */

@@ -563,8 +563,8 @@ suite("RLS — isolamento entre tenants", () => {
     });
 
     const [campaign] = await service`
-      INSERT INTO public.campaigns (organization_id, name, mode, status, daily_cap)
-      VALUES (${orgA}, 'Campanha Gate', 'automated', 'active', 50) RETURNING id
+      INSERT INTO public.campaigns (organization_id, name, mode, status, daily_cap, active_hour_start, active_hour_end)
+      VALUES (${orgA}, 'Campanha Gate', 'automated', 'active', 50, 0, 24) RETURNING id
     `;
     await service`
       INSERT INTO public.campaign_steps (organization_id, campaign_id, position, wait_days, subject, body)

@@ -1,6 +1,7 @@
 import { LogOut } from "lucide-react";
 
 import { signOutAction } from "@/app/actions";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { ORG_ROLES, type MemberRoleKey } from "@/lib/constants";
 
 import { OrgSwitcher } from "./org-switcher";
@@ -39,6 +40,7 @@ export function AppTopbar({
         </div>
 
         <div className="flex items-center gap-3">
+          <NotificationBell />
           {userEmail && (
             <span className="hidden max-w-48 truncate text-sm text-muted-foreground md:inline">
               {userEmail}

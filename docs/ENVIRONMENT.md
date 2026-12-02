@@ -12,6 +12,25 @@ liga conforme você adiciona a chave.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | idem | idem |
 | `DATABASE_URL` | Supabase → Database (pooler sessão, porta 5432) | Páginas autenticadas exibem orientação |
 
+## Login (OAuth — sem senha)
+
+O LeadForge autentica **somente via OAuth** (Google ou GitHub) — não existe
+formulário de e-mail/senha. A senha fica com o provedor; o app recebe nome e
+e-mail verificado.
+
+| Variável | Onde pegar | Sem ela |
+|---|---|---|
+| `SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | Auth não funciona |
+| `SUPABASE_ANON_KEY` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | idem | idem |
+
+Configuração do provedor (painel Supabase → Authentication → Providers):
+- **Google**: ative o provider e cole o Client ID/Secret do Google Cloud Console.
+  Authorized redirect URI: `https://SEU-PROJETO.supabase.co/auth/v1/callback`.
+- **GitHub**: ative o provider com o OAuth App do GitHub.
+
+No app, o callback é `/auth/callback` (PKCE). Sem provider habilitado, o botão
+mostra mensagem honesta orientando a ativação.
+
 ## Server-only (nunca com prefixo NEXT_PUBLIC)
 
 | Variável | Liga o quê |

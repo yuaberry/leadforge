@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { Building2, Search } from "lucide-react";
 
 import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
@@ -39,11 +40,19 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Se
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Empresas</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Base normalizada e deduplicada por domínio, telefone, e-mail e nome+cidade.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Empresas</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Base normalizada e deduplicada por domínio, telefone, e-mail e nome+cidade.
+          </p>
+        </div>
+        <Button asChild className="gap-2">
+          <Link href="/companies/new">
+            <Building2 className="size-4" aria-hidden="true" />
+            Nova empresa
+          </Link>
+        </Button>
       </div>
 
       <form method="GET" className="flex gap-2">

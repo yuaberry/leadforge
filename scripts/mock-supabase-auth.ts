@@ -62,6 +62,44 @@ type MockUser = {
 const users = new Map<string, MockUser>();
 const passwords = new Map<string, string>();
 
+/** Códigos de autorização OAuth (simulação local do Google/GitHub). */
+const oauthCodes = new Map<string, { userId: string; redirectTo: string }>();
+
+/** Usuário OAuth fixo da simulação local (equivalente à conta Google do usuário). */
+function ensureOAuthUser(provider: string, email: string, fullName: string): MockUser {
+  const existing = findUserByEmail(email);
+  if (existing) {
+    existing.last_sign_in_at = new Date().toISOString();
+    void ensureAuthUser(existing);
+    return existing;
+  }
+  const now = new Date().toISOString();
+  const user: MockUser = {
+    id: randomUUID(),
+    aud: "authenticated",
+    role: "authenticated",
+    email,
+    email_confirmed_at: now,
+    phone: "",
+    confirmed_at: now,
+    last_sign_in_at: now,
+    app_metadata: { provider, providers: [provider] },
+    user_metadata: {
+      full_name: fullName,
+      name: fullName,
+      provider,
+      avatar_url: "",
+    },
+    identities: [],
+    created_at: now,
+    updated_at: now,
+    is_anonymous: false,
+  };
+  users.set(user.id, user);
+  void ensureAuthUser(user);
+  return user;
+}
+
 function base64url(input: string | Buffer): string {
   return Buffer.from(input)
     .toString("base64")
@@ -187,6 +225,9 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
   const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "127.0.0.1"}`);
   const path = url.pathname;
   const method = request.method ?? "GET";
+  if (process.env.MOCK_AUTH_DEBUG === "1") {
+    console.log(`[mock-auth] ${method} ${url.pathname}${url.search}`);
+  }
 
   const reply = async (result: Response) => {
     const headers: Record<string, string> = {};
@@ -206,9 +247,71 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
       return;
     }
 
-    // ---------- token (password / refresh) ----------
+    // ---------- OAuth: authorize (POST inicia, GET redireciona) ----------
+    // Simula o provedor (Google/GitHub) localmente. O supabase-js constrói a
+    // URL de authorize com code_challenge; o navegador a abre (GET) e o mock
+    // devolve o ?code=... ao callback — mesmo fluxo do GoTrue real.
+    if (path === "/auth/v1/authorize" && method === "POST") {
+      const body = parseJson(rawBody);
+      const provider = String(url.searchParams.get("provider") ?? body.provider ?? "google");
+      const redirectTo = String(body.redirect_to ?? url.searchParams.get("redirect_to") ?? "");
+
+      const authorizeUrl = new URL(`http://${request.headers.host}/auth/v1/authorize`);
+      authorizeUrl.searchParams.set("provider", provider);
+      if (redirectTo) authorizeUrl.searchParams.set("redirect_to", redirectTo);
+      await reply(json({ url: authorizeUrl.toString() }));
+      return;
+    }
+
+    if (path === "/auth/v1/authorize" && method === "GET") {
+      const provider = url.searchParams.get("provider") ?? "google";
+      const redirectTo = url.searchParams.get("redirect_to") ?? "";
+      if (!redirectTo) {
+        await reply(error("redirect_to ausente no OAuth authorize", 400, "invalid_request"));
+        return;
+      }
+
+      // Conta OAuth da simulação local (o equivalente à "sua conta Google").
+      const user = ensureOAuthUser(
+        provider,
+        `usuario.${provider}@leadforge.local`,
+        provider === "google" ? "Usuário Google" : "Usuário GitHub"
+      );
+
+      const code = randomUUID();
+      oauthCodes.set(code, { userId: user.id, redirectTo });
+
+      const target = new URL(redirectTo);
+      target.searchParams.set("code", code);
+      response.writeHead(302, { Location: target.toString() });
+      response.end();
+      return;
+    }
+
+    // ---------- token (password / refresh / authorization_code) ----------
     if (path === "/auth/v1/token") {
       const grantType = url.searchParams.get("grant_type");
+
+      // Troca do código de autorização (OAuth) por sessão autenticada.
+      // O supabase-js usa grant_type=pkce no exchangeCodeForSession;
+      // o GoTrue aceita também authorization_code — cobrimos os dois.
+      if (grantType === "authorization_code" || grantType === "pkce") {
+        const body = parseJson(rawBody);
+        const code = String(body.auth_code ?? body.code ?? "");
+        const pending = oauthCodes.get(code);
+        if (!pending) {
+          await reply(error("Invalid authorization code", 400, "invalid_grant"));
+          return;
+        }
+        oauthCodes.delete(code);
+        const user = users.get(pending.userId);
+        if (!user) {
+          await reply(error("Usuário não encontrado", 400, "invalid_grant"));
+          return;
+        }
+        await reply(json(sessionFor(user)));
+        return;
+      }
 
       if (grantType === "refresh_token") {
         const body = parseJson(rawBody);

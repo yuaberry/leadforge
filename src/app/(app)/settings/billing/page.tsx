@@ -6,6 +6,8 @@ import { requireOrgContext } from "@/server/auth/session";
 import { withTenantDb } from "@/server/db/tenant";
 import { getUsage } from "@/server/services/usage";
 import { PLANS, getPlan, limitLabel, type UsageMetric } from "@/server/services/billing";
+import { getPlanFees } from "@/lib/pricing";
+import { parseOrgSettings } from "@/validators/org";
 
 export const metadata: Metadata = {
   title: "Billing",
@@ -28,6 +30,7 @@ export default async function BillingPage() {
   );
 
   const plan = getPlan(ctx.organization.plan);
+  const accountType = parseOrgSettings(ctx.organization.settings).accountType;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -72,6 +75,48 @@ export default async function BillingPage() {
                     style={{ width: `${limit === null ? 4 : percent}%` }}
                   />
                 </div>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Taxas por venda</CardTitle>
+          <CardDescription>
+            O LeadForge cobra uma pequena taxa sobre a comissão recebida + um valor fixo
+            por venda aprovada. Autônomos pagam mais que empresas com CNPJ.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          {(["company", "individual"] as const).map((type) => {
+            const fees = getPlanFees(type);
+            const active = accountType === type;
+            return (
+              <div
+                key={type}
+                className={`rounded-xl border p-4 ${
+                  active ? "border-primary/40 bg-primary/5" : "border-border bg-secondary/30"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold">{fees.label}</p>
+                  {active && <Badge variant="secondary">sua conta</Badge>}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{fees.description}</p>
+                <dl className="mt-3 space-y-1 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Taxa de conversão</dt>
+                    <dd className="font-semibold">{fees.conversionFeePercent}%</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Taxa por venda</dt>
+                    <dd className="font-semibold">
+                      R$ {fees.fixedFeePerSale.toFixed(2).replace(".", ",")}
+                    </dd>
+                  </div>
+                </dl>
               </div>
             );
           })}

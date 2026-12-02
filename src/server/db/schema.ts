@@ -1320,6 +1320,39 @@ export const conversationMessages = pgTable(
 
 // ---------- Relations (joins tipados) ----------
 
+// ---------- Notificações ao vivo (vendas, metas, campanhas) ----------
+
+/**
+ * Notificações in-app (sino na topbar) + e-mail/WhatsApp/SMS conforme os
+ * canais configurados na organização. Criadas pelos eventos de negócio:
+ * venda aprovada, meta atingida, leva de campanha processada etc.
+ */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    /** sale_approved | sale_refunded | goal_reached | campaign_batch | system */
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    /** in_app | email | whatsapp | sms */
+    channel: text("channel").default("in_app").notNull(),
+    /** unread | read */
+    status: text("status").default("unread").notNull(),
+    payload: jsonb("payload").default({}).notNull(),
+    readAt: timestamp("read_at", { withTimezone: true, mode: "string" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("notifications_org_created_idx").on(table.organizationId, table.createdAt),
+  ]
+);
+
 export const organizationMembersRelations = relations(organizationMembers, ({ one }) => ({
   organization: one(organizations, {
     fields: [organizationMembers.organizationId],

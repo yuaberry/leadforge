@@ -50,6 +50,13 @@ export const orgSettingsSchema = z.object({
       targetGoalId: z.string().uuid().nullable().default(null),
     })
     .default({ autoAllocatePercent: 0, targetGoalId: null }),
+  contact: z
+    .object({
+      email: z.string().email().max(200).nullable().or(z.literal("")).default(null),
+      phone: z.string().trim().max(20).nullable().or(z.literal("")).default(null),
+    })
+    .default({ email: null, phone: null }),
+  accountType: z.enum(["company", "individual"]).default("individual"),
 });
 
 /** Mescla pesos salvos com os defaults (chaves novas sempre têm valor). */

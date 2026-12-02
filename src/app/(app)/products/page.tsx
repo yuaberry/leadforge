@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Flame, Plus, TrendingUp } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 import { requireOrgContext } from "@/server/auth/session";
-import { listProducts } from "@/server/db/repositories/commerce";
+import { listProductsWithHot } from "@/server/db/repositories/commerce";
 import { withTenantDb } from "@/server/db/tenant";
 import { COMMERCE_PLATFORMS } from "@/validators/commerce";
 
@@ -19,7 +19,7 @@ export default async function ProductsPage() {
   const ctx = await requireOrgContext();
 
   const rows = await withTenantDb(ctx.accessToken, (db) =>
-    listProducts(db, ctx.organization.id)
+    listProductsWithHot(db, ctx.organization.id)
   );
 
   return (
@@ -54,11 +54,11 @@ export default async function ProductsPage() {
         </Card>
       ) : (
         <div className="grid gap-3">
-          {rows.map(({ product, salesCount }) => {
+          {rows.map(({ product, totalSalesCount, recentSalesCount, isHot }) => {
             const platformLabel =
               COMMERCE_PLATFORMS.find((p) => p.value === product.platform)?.label ?? product.platform;
             return (
-              <Card key={product.id}>
+              <Card key={product.id} className={isHot ? "border-orange-500/30" : undefined}>
                 <CardContent className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -68,6 +68,12 @@ export default async function ProductsPage() {
                       >
                         {product.name}
                       </Link>
+                      {isHot && (
+                        <Badge className="gap-1 border-orange-500/40 bg-orange-500/15 text-orange-300">
+                          <Flame className="size-3" aria-hidden="true" />
+                          HOT
+                        </Badge>
+                      )}
                       <Badge variant={product.type === "own" ? "default" : "secondary"}>
                         {product.type === "own" ? "Autoral" : "Afiliado"}
                       </Badge>
@@ -81,8 +87,14 @@ export default async function ProductsPage() {
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <Badge variant={salesCount > 0 ? "success" : "secondary"}>
-                      {salesCount} venda{salesCount === 1 ? "" : "s"}
+                    {recentSalesCount > 0 && (
+                      <Badge variant="success" className="gap-1">
+                        <TrendingUp className="size-3" aria-hidden="true" />
+                        {recentSalesCount} esta semana
+                      </Badge>
+                    )}
+                    <Badge variant={totalSalesCount > 0 ? "success" : "secondary"}>
+                      {totalSalesCount} venda{totalSalesCount === 1 ? "" : "s"}
                     </Badge>
                     <Button size="sm" variant="secondary" asChild>
                       <Link href={`/products/${product.id}`}>Gerenciar</Link>

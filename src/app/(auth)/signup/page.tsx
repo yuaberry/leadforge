@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { SignupForm } from "@/components/auth/signup-form";
+import { OAuthForm } from "@/components/auth/oauth-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 export default function SignupPage() {
   return (
     <Card className="glass-strong shadow-elevated">
-      <CardHeader>
-        <CardTitle className="text-2xl">Criar sua conta</CardTitle>
+      <CardHeader className="pb-4">
+        <CardTitle className="text-2xl">Crie sua conta</CardTitle>
         <CardDescription>
-          Comece a forjar suas vendas — o primeiro passo para a conquista.
+          Sua operação de vendas começa com um clique — entre com Google ou GitHub.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <SignupForm />
+        <OAuthForm />
       </CardContent>
     </Card>
   );

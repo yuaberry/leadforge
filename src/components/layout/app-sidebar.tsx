@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import {
   Building2,
   CircleDollarSign,
+  FileBarChart,
+  Flame,
   Inbox,
   KanbanSquare,
   LineChart,
@@ -49,10 +51,12 @@ const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: t
     label: "Dinheiro",
     items: [
       { href: "/products", label: "Produtos", icon: CircleDollarSign },
+      { href: "/marketplace", label: "Marketplace", icon: Flame },
       { href: "/sales", label: "Vendas", icon: TrendingUp },
       { href: "/platforms", label: "Plataformas", icon: Store },
       { href: "/profit", label: "Lucro", icon: Wallet },
       { href: "/goals", label: "Metas", icon: Target },
+      { href: "/reports", label: "Relatórios", icon: FileBarChart },
       { href: "/analytics", label: "Analytics", icon: LineChart },
     ],
   },

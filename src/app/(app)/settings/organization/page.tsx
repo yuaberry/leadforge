@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { OrgNameForm } from "@/components/settings/org-name-form";
+import { OrgPreferencesForm } from "@/components/settings/org-preferences-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { parseOrgSettings } from "@/validators/org";
@@ -23,6 +24,23 @@ export default async function OrganizationSettingsPage() {
           Identidade e plano da sua operação.
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Conta e notificações</CardTitle>
+          <CardDescription>
+            Tipo de conta (define suas taxas) e para onde vão os avisos de vendas e metas.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <OrgPreferencesForm
+            accountType={settings.accountType}
+            contactEmail={settings.contact.email}
+            contactPhone={settings.contact.phone}
+            canEdit={canEdit}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

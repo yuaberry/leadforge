@@ -17,6 +17,7 @@ import {
   reconcileSaleFinance,
 } from "@/server/db/repositories/crm";
 import { computeAutoContribution } from "@/server/services/goals";
+import { notifySaleApproved, notifySaleRefunded } from "@/server/services/notifications";
 import { parseOrgSettings } from "@/validators/org";
 import { normalizeEmail } from "@/lib/format";
 import type { SaleEvent } from "@/server/providers/commerce/types";
@@ -213,6 +214,19 @@ export async function ingestSaleEvent(input: {
       occurredAt: event.occurredAt ?? existing.occurredAt,
     });
 
+    // Notificação somente na MUDANÇA de status (idempotente na reentrega).
+    await notifyStatusChange(db, {
+      organizationId: input.organizationId,
+      previousStatus: existing.status,
+      status: event.status,
+      platform: input.platform,
+      amount: event.amount ?? existing.amount,
+      commissionAmount: event.commissionAmount ?? existing.commissionAmount,
+      externalOrderId: event.externalOrderId,
+      productId: productId ?? existing.productId,
+      customerName: event.customerName,
+    });
+
     return { saleId: existing.id, created: false, attributed: Boolean(validToken) };
   }
 
@@ -246,5 +260,89 @@ export async function ingestSaleEvent(input: {
     },
   });
 
+  // Notificação ao vivo: in-app + e-mail/WhatsApp conforme os canais da org.
+  await notifyNewSale(db, {
+    organizationId: input.organizationId,
+    status: event.status,
+    platform: input.platform,
+    amount: event.amount,
+    commissionAmount: event.commissionAmount,
+    externalOrderId: event.externalOrderId,
+    productId,
+    customerName: event.customerName,
+  });
+
   return { saleId: sale.id, created: true, attributed: Boolean(validToken) };
+}
+
+// ---------- Notificações (in-app + multicanal) ----------
+
+async function productNameFor(
+  db: ReturnType<typeof getServiceDb>,
+  productId: string | null
+): Promise<string | null> {
+  if (!productId) return null;
+  const [product] = await db
+    .select({ name: products.name })
+    .from(products)
+    .where(eq(products.id, productId))
+    .limit(1);
+  return product?.name ?? null;
+}
+
+async function notifyNewSale(
+  db: ReturnType<typeof getServiceDb>,
+  params: {
+    organizationId: string;
+    status: string;
+    platform: string;
+    amount: number | null;
+    commissionAmount: number | null;
+    externalOrderId: string;
+    productId: string | null;
+    customerName: string | null;
+  }
+) {
+  try {
+    if (params.status === "paid") {
+      await notifySaleApproved(db, {
+        organizationId: params.organizationId,
+        platform: params.platform,
+        amount: params.amount,
+        commissionAmount: params.commissionAmount,
+        externalOrderId: params.externalOrderId,
+        productName: await productNameFor(db, params.productId),
+        customerName: params.customerName,
+      });
+    } else if (params.status === "refunded") {
+      await notifySaleRefunded(db, {
+        organizationId: params.organizationId,
+        platform: params.platform,
+        amount: params.amount,
+        externalOrderId: params.externalOrderId,
+      });
+    }
+  } catch (erro) {
+    // Notificação nunca derruba o ingest da venda (a venda é o que importa).
+    console.error("[notifications] falha ao notificar venda:", erro);
+  }
+}
+
+async function notifyStatusChange(
+  db: ReturnType<typeof getServiceDb>,
+  params: {
+    organizationId: string;
+    previousStatus: string;
+    status: string;
+    platform: string;
+    amount: number | null;
+    commissionAmount: number | null;
+    externalOrderId: string;
+    productId: string | null;
+    customerName: string | null;
+  }
+) {
+  if (params.previousStatus === params.status) return; // reentrega idempotente
+  if (params.previousStatus === "paid" && params.status === "paid") return;
+  await notifyNewSale(db, params);
 }

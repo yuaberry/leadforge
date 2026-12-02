@@ -417,3 +417,127 @@ export async function listRecentSalesByPlatform(
     .orderBy(desc(sales.occurredAt))
     .limit(limit);
 }
+
+// ---------- Marketplace / Produtos HOT ----------
+
+export type ProductWithHot = {
+  product: typeof products.$inferSelect;
+  /** Vendas pagas nos últimos 7 dias (o critério do badge HOT). */
+  recentSalesCount: number;
+  /** Vendas pagas totais (histórico). */
+  totalSalesCount: number;
+  /** Receita paga nos últimos 7 dias. */
+  recentRevenue: number;
+  /** HOT = top 3 por vendas recentes (e com pelo menos 1 venda no período). */
+  isHot: boolean;
+};
+
+/**
+ * Produtos com ranking de vendas recentes (7 dias) — alimenta o Marketplace
+ * e o badge HOT em /products. HOT = os 3 mais vendidos da última semana.
+ */
+export async function listProductsWithHot(db: AnyDb, organizationId: string): Promise<ProductWithHot[]> {
+  const productRows = await db
+    .select()
+    .from(products)
+    .where(and(eq(products.organizationId, organizationId), eq(products.status, "active")))
+    .orderBy(desc(products.updatedAt));
+
+  if (productRows.length === 0) return [];
+
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const ids = productRows.map((p) => p.id);
+
+  const counts = await db
+    .select({
+      productId: sales.productId,
+      recentCount: sql<number>`count(*) filter (where ${sales.occurredAt} >= ${since})`.mapWith(Number),
+      recentRevenue: sql<number>`coalesce(sum(${sales.amount}) filter (where ${sales.occurredAt} >= ${since}), 0)`.mapWith(Number),
+      totalCount: sql<number>`count(*)`.mapWith(Number),
+    })
+    .from(sales)
+    .where(
+      and(
+        eq(sales.organizationId, organizationId),
+        inArray(sales.productId, ids),
+        eq(sales.status, "paid")
+      )
+    )
+    .groupBy(sales.productId);
+
+  const byProduct = new Map(counts.map((row) => [row.productId, row]));
+
+  const base = productRows.map((product) => {
+    const row = byProduct.get(product.id);
+    return {
+      product,
+      recentSalesCount: Number(row?.recentCount ?? 0),
+      totalSalesCount: Number(row?.totalCount ?? 0),
+      recentRevenue: Number(row?.recentRevenue ?? 0),
+      isHot: false,
+    };
+  });
+
+  // HOT = os 3 primeiros por vendas recentes (com pelo menos 1 venda).
+  const ranked = [...base].sort((a, b) => b.recentSalesCount - a.recentSalesCount);
+  const hotIds = new Set(
+    ranked.filter((p) => p.recentSalesCount > 0).slice(0, 3).map((p) => p.product.id)
+  );
+
+  return base
+    .map((p) => ({ ...p, isHot: hotIds.has(p.product.id) }))
+    .sort((a, b) => {
+      if (a.isHot !== b.isHot) return a.isHot ? -1 : 1;
+      return b.recentSalesCount - a.recentSalesCount;
+    });
+}
+
+// ---------- Relatório geral por período ----------
+
+export type ReportPeriod = { since: string; until?: string };
+
+/** Totais do período: vendas, receita, comissões, reembolsos. */
+export async function reportTotals(db: AnyDb, organizationId: string, period: ReportPeriod) {
+  const conditions = [
+    eq(sales.organizationId, organizationId),
+    sql`${sales.occurredAt} >= ${period.since}`,
+  ];
+  if (period.until) conditions.push(sql`${sales.occurredAt} <= ${period.until}`);
+
+  const [row] = await db
+    .select({
+      paidCount: sql<number>`count(*) filter (where ${sales.status} = 'paid')`.mapWith(Number),
+      paidRevenue: sql<number>`coalesce(sum(${sales.amount}) filter (where ${sales.status} = 'paid'), 0)`.mapWith(Number),
+      paidCommission: sql<number>`coalesce(sum(${sales.commissionAmount}) filter (where ${sales.status} = 'paid'), 0)`.mapWith(Number),
+      refundedCount: sql<number>`count(*) filter (where ${sales.status} = 'refunded')`.mapWith(Number),
+      refundedAmount: sql<number>`coalesce(sum(${sales.amount}) filter (where ${sales.status} = 'refunded'), 0)`.mapWith(Number),
+      pendingCount: sql<number>`count(*) filter (where ${sales.status} = 'pending')`.mapWith(Number),
+    })
+    .from(sales)
+    .where(and(...conditions));
+
+  return (
+    row ?? {
+      paidCount: 0,
+      paidRevenue: 0,
+      paidCommission: 0,
+      refundedCount: 0,
+      refundedAmount: 0,
+      pendingCount: 0,
+    }
+  );
+}
+
+/** Totais por plataforma dentro do período — breakdown do relatório. */
+export async function reportByPlatform(db: AnyDb, organizationId: string, since: string) {
+  return db
+    .select({
+      platform: sales.platform,
+      paidCount: sql<number>`count(*) filter (where ${sales.status} = 'paid')`.mapWith(Number),
+      paidRevenue: sql<number>`coalesce(sum(${sales.amount}) filter (where ${sales.status} = 'paid'), 0)`.mapWith(Number),
+      paidCommission: sql<number>`coalesce(sum(${sales.commissionAmount}) filter (where ${sales.status} = 'paid'), 0)`.mapWith(Number),
+    })
+    .from(sales)
+    .where(and(eq(sales.organizationId, organizationId), sql`${sales.occurredAt} >= ${since}`))
+    .groupBy(sales.platform);
+}

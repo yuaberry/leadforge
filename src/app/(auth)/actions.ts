@@ -1,91 +1,60 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import { CONFIG_PENDING_MESSAGE, isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient } from "@/server/auth/server-client";
-import type { AuthState } from "@/validators/auth";
-import { signInSchema, signUpSchema } from "@/validators/auth";
 
-function traduzErroAuth(message: string): string {
-  const mapa: Record<string, string> = {
-    "Invalid login credentials": "E-mail ou senha incorretos.",
-    "Email not confirmed": "Confirme seu e-mail antes de entrar.",
-    "User already registered": "Este e-mail já está cadastrado. Tente entrar.",
-    "Password should be at least 6 characters": "A senha deve ter pelo menos 6 caracteres.",
-  };
-  return mapa[message] ?? message;
-}
+export type OAuthProvider = "google" | "github";
 
-export async function signInAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const parsed = signInSchema.safeParse({
-    email: String(formData.get("email") ?? ""),
-    password: String(formData.get("password") ?? ""),
+const SUPPORTED_PROVIDERS: OAuthProvider[] = ["google", "github"];
+
+/**
+ * Login/cadastro SOMENTE via OAuth (Google, GitHub).
+ *
+ * O LeadForge não coleta senhas — a autenticação fica com o provedor
+ * (Google/GitHub), que devolve o usuário já verificado. Isso elimina o
+ * formulário manual de e-mail/senha e o risco de senha vazada.
+ *
+ * O redirect para o provedor acontece no servidor: a URL devolvida pelo
+ * Supabase já carrega state + code_verifier (PKCE) nos cookies httpOnly.
+ */
+export async function signInWithOAuthAction(provider: OAuthProvider): Promise<void> {
+  if (!SUPPORTED_PROVIDERS.includes(provider)) {
+    throw new Error("Provedor de login não suportado.");
+  }
+  if (!isSupabaseConfigured()) {
+    throw new Error(CONFIG_PENDING_MESSAGE);
+  }
+
+  const headerStore = await headers();
+  const host = headerStore.get("host");
+  const protocol = headerStore.get("x-forwarded-proto") ?? "http";
+  const origin = process.env.NEXT_PUBLIC_APP_URL ?? `${protocol}://${host}`;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo: `${origin}/auth/callback`,
+      // skipBrowserRedirect: a URL é retornada para fazermos o redirect aqui,
+      // evitando que o Supabase redirecione sozinho fora do request scope.
+      skipBrowserRedirect: true,
+    },
   });
 
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  if (error) {
+    throw new Error(
+      error.message === "Unsupported provider: Provider is not enabled"
+        ? `Login com ${provider === "google" ? "Google" : "GitHub"} ainda não está habilitado neste projeto Supabase. Ative o provedor em Authentication → Providers.`
+        : error.message
+    );
   }
 
-  if (!isSupabaseConfigured()) {
-    return { error: CONFIG_PENDING_MESSAGE };
+  if (!data.url) {
+    throw new Error("Não foi possível iniciar o login. Tente novamente.");
   }
 
-  try {
-    const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email: parsed.data.email,
-      password: parsed.data.password,
-    });
-    if (error) {
-      return { error: traduzErroAuth(error.message) };
-    }
-  } catch (erro) {
-    return { error: erro instanceof Error ? erro.message : "Erro inesperado ao entrar." };
-  }
-
-  redirect("/dashboard");
-}
-
-export async function signUpAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const parsed = signUpSchema.safeParse({
-    name: String(formData.get("name") ?? ""),
-    email: String(formData.get("email") ?? ""),
-    password: String(formData.get("password") ?? ""),
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
-  }
-
-  if (!isSupabaseConfigured()) {
-    return { error: CONFIG_PENDING_MESSAGE };
-  }
-
-  let hasSession = false;
-
-  try {
-    const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      options: {
-        data: { full_name: parsed.data.name },
-      },
-    });
-
-    if (error) {
-      return { error: traduzErroAuth(error.message) };
-    }
-
-    hasSession = Boolean(data.session);
-  } catch (erro) {
-    return { error: erro instanceof Error ? erro.message : "Erro inesperado ao criar a conta." };
-  }
-
-  if (hasSession) {
-    redirect("/dashboard");
-  }
-
-  return { success: "Conta criada! Verifique seu e-mail para confirmar e entrar." };
+  redirect(data.url);
 }
