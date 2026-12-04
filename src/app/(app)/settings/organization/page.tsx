@@ -37,6 +37,9 @@ export default async function OrganizationSettingsPage() {
             accountType={settings.accountType}
             contactEmail={settings.contact.email}
             contactPhone={settings.contact.phone}
+            pixKey={settings.pix.key}
+            pixName={settings.pix.name}
+            pixCity={settings.pix.city}
             canEdit={canEdit}
           />
         </CardContent>

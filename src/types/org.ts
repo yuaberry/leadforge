@@ -37,6 +37,18 @@ export type OrgSettings = {
   contact: OrgContact;
   /** CNPJ (empresa) ou autônomo (pessoa física) — muda a tabela de taxas. */
   accountType: AccountType;
+  /** Recebimento direto com Pix (checkout próprio, sem intermediário). */
+  pix: OrgPix;
+};
+
+/** Configuração de recebimento via Pix direto (venda sem plataforma). */
+export type OrgPix = {
+  /** Chave Pix do recebedor (CPF/CNPJ, e-mail, telefone ou aleatória). */
+  key: string | null;
+  /** Nome do beneficiário exibido no QR/cópia e no comprovante. */
+  name: string | null;
+  /** Cidade do beneficiário (exigida pelo padrão EMV Pix). */
+  city: string | null;
 };
 
 export type OrgContact = {
@@ -63,6 +75,7 @@ export const DEFAULT_ORG_SETTINGS: OrgSettings = {
   goalSettings: { autoAllocatePercent: 0, targetGoalId: null },
   contact: { email: null, phone: null },
   accountType: "individual",
+  pix: { key: null, name: null, city: null },
 };
 
 /** Categorias sugeridas no onboarding (o usuário pode escolher qualquer uma). */

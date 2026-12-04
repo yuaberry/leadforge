@@ -57,6 +57,13 @@ export const orgSettingsSchema = z.object({
     })
     .default({ email: null, phone: null }),
   accountType: z.enum(["company", "individual"]).default("individual"),
+  pix: z
+    .object({
+      key: z.string().trim().max(200).nullable().or(z.literal("")).default(null),
+      name: z.string().trim().max(80).nullable().or(z.literal("")).default(null),
+      city: z.string().trim().max(60).nullable().or(z.literal("")).default(null),
+    })
+    .default({ key: null, name: null, city: null }),
 });
 
 /** Mescla pesos salvos com os defaults (chaves novas sempre têm valor). */

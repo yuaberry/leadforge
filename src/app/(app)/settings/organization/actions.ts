@@ -74,6 +74,11 @@ export async function updateOrgPreferencesAction(
         email: contactEmail || null,
         phone: contactPhone || null,
       },
+      pix: {
+        key: String(formData.get("pixKey") ?? "").trim() || null,
+        name: String(formData.get("pixName") ?? "").trim() || null,
+        city: String(formData.get("pixCity") ?? "").trim() || null,
+      },
     });
   });
 
