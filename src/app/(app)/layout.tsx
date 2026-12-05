@@ -2,6 +2,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppTopbar } from "@/components/layout/app-topbar";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { ConfigPending } from "@/components/auth/config-pending";
+import { PushManager } from "@/components/notifications/push-manager";
 import { isSupabaseConfigured } from "@/lib/env";
 import { requireOrgContext } from "@/server/auth/session";
 
@@ -21,6 +22,7 @@ export default async function AppLayout({
 
   return (
     <div className="min-h-screen">
+      <PushManager />
       <AppSidebar role={ctx.membership.role} plan={ctx.organization.plan} />
 
       <div className="flex min-h-screen flex-col lg:pl-64">

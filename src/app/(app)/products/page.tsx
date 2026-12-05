@@ -69,7 +69,7 @@ export default async function ProductsPage() {
                         {product.name}
                       </Link>
                       {isHot && (
-                        <Badge className="gap-1 border-orange-500/40 bg-orange-500/15 text-orange-300">
+                        <Badge className="anim-pulse-glow gap-1 border-orange-500/40 bg-orange-500/15 text-orange-300">
                           <Flame className="size-3" aria-hidden="true" />
                           HOT
                         </Badge>

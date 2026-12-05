@@ -104,7 +104,7 @@ export default async function ReportsPage({
       </div>
 
       {/* Totais do período */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="anim-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-emerald-500/20 bg-emerald-500/5">
           <CardContent className="pt-6">
             <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">

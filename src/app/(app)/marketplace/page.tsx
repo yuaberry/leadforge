@@ -85,7 +85,7 @@ export default async function MarketplacePage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="anim-stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {products.map(({ product, isHot, recentSalesCount, recentRevenue, totalSalesCount }) => {
             const platformLabel =
               COMMERCE_PLATFORMS.find((p) => p.value === product.platform)?.label ??
@@ -103,7 +103,7 @@ export default async function MarketplacePage() {
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="text-base leading-snug">{product.name}</CardTitle>
                     {isHot && (
-                      <Badge className="shrink-0 gap-1 border-orange-500/40 bg-orange-500/15 text-orange-300">
+                      <Badge className="anim-pulse-glow shrink-0 gap-1 border-orange-500/40 bg-orange-500/15 text-orange-300">
                         <Flame className="size-3" aria-hidden="true" />
                         HOT
                       </Badge>

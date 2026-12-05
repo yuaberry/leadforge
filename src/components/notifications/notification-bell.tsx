@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell, CheckCheck } from "lucide-react";
 
+import { showSystemNotification } from "@/components/notifications/push-manager";
 import { cn } from "@/lib/utils";
 
 type NotificationItem = {
@@ -56,9 +57,11 @@ export function NotificationBell() {
       const data = (await response.json()) as { unread: number; items: NotificationItem[] };
       setUnread(data.unread);
       setItems(data.items);
-      // Feedback sonoro leve quando chega venda nova com o dropdown fechado
-      if (data.unread > prevUnread.current && prevUnread.current >= 0) {
-        // Apenas o badge muda (sem som para não incomodar).
+
+      // Nova notificação chegou → dispara notificação do SO (celular/computador).
+      if (data.unread > prevUnread.current && prevUnread.current >= 0 && data.items.length > 0) {
+        const latest = data.items[0];
+        void showSystemNotification(latest.title, latest.body ?? "", "/notifications");
       }
       prevUnread.current = data.unread;
     } catch {

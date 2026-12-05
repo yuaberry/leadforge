@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { OrgNameForm } from "@/components/settings/org-name-form";
 import { OrgPreferencesForm } from "@/components/settings/org-preferences-form";
+import { AnimationSpeedControl } from "@/components/settings/animation-speed-control";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { parseOrgSettings } from "@/validators/org";
@@ -24,6 +25,18 @@ export default async function OrganizationSettingsPage() {
           Identidade e plano da sua operação.
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Aparência e animações</CardTitle>
+          <CardDescription>
+            Ajuste a velocidade das animações do app ao seu gosto — funciona em toda a interface.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AnimationSpeedControl />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

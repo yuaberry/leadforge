@@ -158,7 +158,7 @@ export default async function PlatformsPage() {
       ) : (
         <>
           {/* Resumo geral */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="anim-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Card className="border-emerald-500/20 bg-emerald-500/5">
               <CardContent className="pt-6">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -234,7 +234,7 @@ export default async function PlatformsPage() {
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Por plataforma
             </h2>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="anim-stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {activePlatforms.map((p) => {
                 const stat = stats.find((s) => s.platform === p.value);
                 const integrationCount = integrationsByPlatform.get(p.value) ?? 0;
