@@ -46,6 +46,22 @@ export const createProductSchema = z.object({
   targetAudience: z.string().trim().max(400).optional().or(z.literal("")),
   sellingArguments: z.string().trim().max(4000).optional().or(z.literal("")),
   externalProductId: z.string().trim().max(120).optional().or(z.literal("")),
+  // ---------- Detalhes do infoproduto ----------
+  description: z.string().trim().max(4000).optional().or(z.literal("")),
+  contentFormat: z
+    .enum(["ebook", "course", "mentorship", "template", "spreadsheet", "tool", "membership"])
+    .optional()
+    .or(z.literal("")),
+  durationHours: moneyString(z.string()),
+  language: z.string().trim().max(30).optional().or(z.literal("")),
+  guaranteeDays: moneyString(z.string()),
+  bonuses: z.string().trim().max(2000).optional().or(z.literal("")),
+  requirements: z.string().trim().max(1000).optional().or(z.literal("")),
+  deliveryType: z.enum(["download", "email", "members_area", "drip"]).optional().or(z.literal("")),
+  /** Etiqueta de geração com IA (produto criado com ajuda de IA). */
+  aiAssisted: z
+    .preprocess((v) => v === "true" || v === "on" || v === true, z.boolean())
+    .default(false),
 });
 
 export type CreateProductInput = z.infer<typeof createProductSchema>;

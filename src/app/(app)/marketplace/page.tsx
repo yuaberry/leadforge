@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CircleDollarSign, Flame, ShoppingBag, Store, TrendingUp } from "lucide-react";
 
 import { AffiliateButton } from "@/components/commerce/affiliate-button";
+import { AiBadge } from "@/components/commerce/ai-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -102,12 +103,15 @@ export default async function MarketplacePage() {
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="text-base leading-snug">{product.name}</CardTitle>
-                    {isHot && (
-                      <Badge className="anim-pulse-glow shrink-0 gap-1 border-orange-500/40 bg-orange-500/15 text-orange-300">
-                        <Flame className="size-3" aria-hidden="true" />
-                        HOT
-                      </Badge>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {product.aiAssisted && <AiBadge />}
+                      {isHot && (
+                        <Badge className="anim-pulse-glow shrink-0 gap-1 border-orange-500/40 bg-orange-500/15 text-orange-300">
+                          <Flame className="size-3" aria-hidden="true" />
+                          HOT
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                   <CardDescription className="flex items-center gap-2">
                     <Badge variant="secondary">{platformLabel}</Badge>

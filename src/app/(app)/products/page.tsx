@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Flame, Plus, TrendingUp } from "lucide-react";
 
+import { AiBadge } from "@/components/commerce/ai-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -74,6 +75,7 @@ export default async function ProductsPage() {
                           HOT
                         </Badge>
                       )}
+                      {product.aiAssisted && <AiBadge />}
                       <Badge variant={product.type === "own" ? "default" : "secondary"}>
                         {product.type === "own" ? "Autoral" : "Afiliado"}
                       </Badge>

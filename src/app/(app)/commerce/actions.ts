@@ -42,6 +42,15 @@ function productPatchFromForm(formData: FormData) {
     targetAudience: String(formData.get("targetAudience") ?? ""),
     sellingArguments: String(formData.get("sellingArguments") ?? ""),
     externalProductId: String(formData.get("externalProductId") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    contentFormat: String(formData.get("contentFormat") ?? ""),
+    durationHours: String(formData.get("durationHours") ?? ""),
+    language: String(formData.get("language") ?? ""),
+    guaranteeDays: String(formData.get("guaranteeDays") ?? ""),
+    bonuses: String(formData.get("bonuses") ?? ""),
+    requirements: String(formData.get("requirements") ?? ""),
+    deliveryType: String(formData.get("deliveryType") ?? ""),
+    aiAssisted: String(formData.get("aiAssisted") ?? "false"),
   };
 }
 
@@ -73,6 +82,19 @@ export async function createProductAction(
         targetAudience: parsed.data.targetAudience || null,
         sellingArguments: parseSellingArguments(parsed.data.sellingArguments),
         externalProductId: parsed.data.externalProductId || null,
+        description: parsed.data.description || null,
+        contentFormat: parsed.data.contentFormat || null,
+        durationHours: parsed.data.durationHours ?? null,
+        language: parsed.data.language || "pt-BR",
+        guaranteeDays: parsed.data.guaranteeDays !== null && parsed.data.guaranteeDays !== undefined
+          ? Math.round(parsed.data.guaranteeDays)
+          : null,
+        bonuses: parsed.data.bonuses
+          ? parsed.data.bonuses.split("\n").map((b) => b.trim()).filter(Boolean).slice(0, 20)
+          : [],
+        requirements: parsed.data.requirements || null,
+        deliveryType: parsed.data.deliveryType || null,
+        aiAssisted: parsed.data.aiAssisted,
       })
     );
     productId = product.id;

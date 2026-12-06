@@ -569,6 +569,23 @@ export const products = pgTable(
     status: productStatusEnum("status").default("active").notNull(),
     /** ID do produto na plataforma (casa com webhooks quando disponível). */
     externalProductId: text("external_product_id"),
+    // ---------- Detalhes do infoproduto (página rica de criação) ----------
+    /** Formato do conteúdo: ebook | course | mentorship | template | spreadsheet | tool | membership */
+    contentFormat: text("content_format"),
+    /** Carga horária em horas (curso/mentoria). */
+    durationHours: numeric("duration_hours", { precision: 6, scale: 2, mode: "number" }),
+    /** Idioma do conteúdo (default pt-BR). */
+    language: text("language").default("pt-BR"),
+    /** Dias de garantia de reembolso (0 = sem garantia). */
+    guaranteeDays: integer("guarantee_days"),
+    /** Bônus incluídos na compra (array de strings). */
+    bonuses: jsonb("bonuses").default([]).notNull(),
+    /** Pré-requisitos do comprador. */
+    requirements: text("requirements"),
+    /** Tipo de entrega: download | email | members_area | drip */
+    deliveryType: text("delivery_type"),
+    /** Etiqueta de geração com IA (como os concorrentes sinalizam). */
+    aiAssisted: boolean("ai_assisted").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),

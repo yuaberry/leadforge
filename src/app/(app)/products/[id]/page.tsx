@@ -127,6 +127,15 @@ export default async function ProductDetailPage({
               targetAudience: product.targetAudience,
               sellingArguments: (product.sellingArguments as string[]).join("\n"),
               externalProductId: product.externalProductId,
+              description: product.description,
+              contentFormat: product.contentFormat,
+              durationHours: product.durationHours?.toString() ?? "",
+              language: product.language,
+              guaranteeDays: product.guaranteeDays?.toString() ?? "",
+              bonuses: (product.bonuses as string[]).join("\n"),
+              requirements: product.requirements,
+              deliveryType: product.deliveryType,
+              aiAssisted: product.aiAssisted,
             }}
           />
         </CardContent>

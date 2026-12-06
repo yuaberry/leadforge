@@ -31,6 +31,15 @@ type ProductDefaults = {
   targetAudience: string | null;
   sellingArguments: string;
   externalProductId: string | null;
+  description: string | null;
+  contentFormat: string | null;
+  durationHours: string | null;
+  language: string | null;
+  guaranteeDays: string | null;
+  bonuses: string | null;
+  requirements: string | null;
+  deliveryType: string | null;
+  aiAssisted: boolean;
 };
 
 export function ProductForm({
@@ -175,6 +184,19 @@ export function ProductForm({
       </div>
 
       <div className="space-y-2">
+        <Label htmlFor="description">Descrição completa do produto</Label>
+        <textarea
+          id="description"
+          name="description"
+          defaultValue={defaults?.description ?? ""}
+          rows={4}
+          maxLength={4000}
+          className="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          placeholder="O que o produto entrega, para quem é, e a transformação que gera no comprador."
+        />
+      </div>
+
+      <div className="space-y-2">
         <Label htmlFor="targetAudience">Público-alvo</Label>
         <Input
           id="targetAudience"
@@ -195,6 +217,139 @@ export function ProductForm({
           className="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           placeholder={"Sem website? Este produto resolve\nEntrega em 7 dias\nGarantia de 30 dias"}
         />
+      </div>
+
+      {/* ============ DETALHES DO INFOPRODUTO ============ */}
+      <div className="space-y-4 rounded-xl border border-border/60 bg-secondary/20 p-4">
+        <div>
+          <p className="text-sm font-semibold">Detalhes do infoproduto</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Informações que enriquecem a página de vendas e a recomendação da IA.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="contentFormat">Formato do conteúdo</Label>
+            <select
+              id="contentFormat"
+              name="contentFormat"
+              defaultValue={defaults?.contentFormat ?? ""}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="">Selecione…</option>
+              <option value="ebook">E-book / PDF</option>
+              <option value="course">Curso em vídeo</option>
+              <option value="mentorship">Mentoria</option>
+              <option value="template">Template / modelo</option>
+              <option value="spreadsheet">Planilha</option>
+              <option value="tool">Ferramenta / software</option>
+              <option value="membership">Área de membros</option>
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="durationHours">Carga horária (horas)</Label>
+            <Input
+              id="durationHours"
+              name="durationHours"
+              inputMode="decimal"
+              defaultValue={defaults?.durationHours ?? ""}
+              placeholder="Ex.: 4,5"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="language">Idioma</Label>
+            <select
+              id="language"
+              name="language"
+              defaultValue={defaults?.language ?? "pt-BR"}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="pt-BR">Português (Brasil)</option>
+              <option value="en">Inglês</option>
+              <option value="es">Espanhol</option>
+              <option value="pt-PT">Português (Portugal)</option>
+              <option value="other">Outro</option>
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="guaranteeDays">Garantia de reembolso (dias)</Label>
+            <Input
+              id="guaranteeDays"
+              name="guaranteeDays"
+              inputMode="numeric"
+              defaultValue={defaults?.guaranteeDays ?? ""}
+              placeholder="0 = sem garantia"
+            />
+          </div>
+
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="deliveryType">Tipo de entrega</Label>
+            <select
+              id="deliveryType"
+              name="deliveryType"
+              defaultValue={defaults?.deliveryType ?? ""}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="">Selecione…</option>
+              <option value="download">Download imediato</option>
+              <option value="email">Envio por e-mail</option>
+              <option value="members_area">Área de membros</option>
+              <option value="drip">Liberação gradual (drip)</option>
+            </select>
+          </div>
+
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="requirements">Pré-requisitos do comprador</Label>
+            <textarea
+              id="requirements"
+              name="requirements"
+              defaultValue={defaults?.requirements ?? ""}
+              rows={2}
+              maxLength={1000}
+              className="flex min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder="O que o comprador precisa saber ou ter antes de comprar."
+            />
+          </div>
+
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="bonuses">Bônus incluídos (um por linha)</Label>
+            <textarea
+              id="bonuses"
+              name="bonuses"
+              defaultValue={defaults?.bonuses ?? ""}
+              rows={3}
+              maxLength={2000}
+              className="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder={"Planilha de controle financeiro\nGrupo VIP no WhatsApp\nAula bônus de precificação"}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ============ ETIQUETA DE IA ============ */}
+      <div className="flex items-start gap-3 rounded-xl border border-violet-500/30 bg-violet-500/5 p-4">
+        <input
+          type="checkbox"
+          id="aiAssisted"
+          name="aiAssisted"
+          value="true"
+          defaultChecked={defaults?.aiAssisted ?? false}
+          className="mt-1 size-4 shrink-0 accent-violet-500"
+        />
+        <div>
+          <Label htmlFor="aiAssisted" className="text-sm font-semibold text-violet-300">
+            Produto gerado com ajuda de IA
+          </Label>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Marque se este produto foi criado ou desenvolvido com ajuda de inteligência
+            artificial (texto, imagens, código, estrutura). A etiqueta <strong>IA</strong>
+            aparece no produto, como nos concorrentes.
+          </p>
+        </div>
       </div>
 
       <Button type="submit" disabled={pending}>
