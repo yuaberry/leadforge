@@ -9,6 +9,7 @@ import {
   TokenToggleForm,
   TrackedLinkCopy,
 } from "@/components/commerce/product-forms";
+import { TranslateProductButton } from "@/components/commerce/translate-product-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -104,6 +105,19 @@ export default async function ProductDetailPage({
               ))}
             </ul>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Vender para outro país?</CardTitle>
+          <CardDescription>
+            A IA traduz a oferta (nome, descrição, público e argumentos de venda) para o
+            idioma de destino — pronta para usar em campanhas internacionais.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TranslateProductButton productId={product.id} />
         </CardContent>
       </Card>
 

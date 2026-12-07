@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 
+import { LeadRecommendations } from "@/components/leads/lead-recommendations";
 import { Pagination } from "@/components/shared/pagination";
 import { StageBadge } from "@/components/leads/stage-badge";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +30,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
     page: typeof sp.page === "string" ? sp.page : 1,
   });
   const filters = parsed.success ? parsed.data : { page: 1 };
+
+  const geoFilters = {
+    city: typeof sp.city === "string" && sp.city.trim() ? sp.city.trim() : undefined,
+    state: typeof sp.state === "string" && sp.state.trim() ? sp.state.trim() : undefined,
+    country: typeof sp.country === "string" && sp.country.trim() ? sp.country.trim() : undefined,
+  };
 
   const { items, total } = await withTenantDb(ctx.accessToken, (db) =>
     listLeads(db, ctx.organization.id, {
@@ -64,6 +71,13 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
         </Button>
       </div>
 
+      <LeadRecommendations
+        organizationId={ctx.organization.id}
+        accessToken={ctx.accessToken}
+        orgSettings={ctx.organization.settings}
+        filters={geoFilters}
+      />
+
       <form method="GET" className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search
@@ -90,6 +104,29 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
             </option>
           ))}
         </select>
+        <div className="flex gap-2">
+          <Input
+            name="city"
+            defaultValue={geoFilters.city ?? ""}
+            placeholder="Cidade"
+            className="h-9 w-28 text-sm"
+            aria-label="Filtrar por cidade"
+          />
+          <Input
+            name="state"
+            defaultValue={geoFilters.state ?? ""}
+            placeholder="UF"
+            className="h-9 w-16 text-sm"
+            aria-label="Filtrar por estado"
+          />
+          <Input
+            name="country"
+            defaultValue={geoFilters.country ?? ""}
+            placeholder="País"
+            className="h-9 w-28 text-sm"
+            aria-label="Filtrar por país"
+          />
+        </div>
         <Button type="submit" variant="secondary">
           Filtrar
         </Button>

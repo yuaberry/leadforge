@@ -29,7 +29,11 @@ export default function DiscoveryPage() {
           <CardTitle className="flex flex-wrap items-center gap-2 text-base">
             Buscar empresas
             <Badge variant={providerKind === "google_places" ? "success" : "warning"}>
-              {providerKind === "google_places" ? "Google Places conectado" : "modo demonstração"}
+              {providerKind === "google_places"
+                ? "Google Places conectado"
+                : providerKind === "openstreetmap"
+                  ? "OpenStreetMap (gratuito)"
+                  : "modo demonstração"}
             </Badge>
           </CardTitle>
           <CardDescription>
@@ -51,8 +55,8 @@ export default function DiscoveryPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-1.5 text-sm text-muted-foreground">
-          <p>• Nada de scraping do Google Maps — apenas Places API (New) oficial.</p>
-          <p>• Campos armazenados limitados aos permitidos pelos termos do Google.</p>
+          <p>• Nada de scraping do Google Maps — apenas Places API (New) oficial ou OpenStreetMap/Overpass (dados abertos, gratuitos).</p>
+          <p>• Campos armazenados limitados aos permitidos pelos termos da fonte.</p>
           <p>• Rate limits respeitados — o sistema nunca tenta contorná-los.</p>
           <p>• Dedup por place_id: rodar a mesma busca de novo só atualiza, nunca duplica.</p>
         </CardContent>

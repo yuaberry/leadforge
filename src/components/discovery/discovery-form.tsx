@@ -14,7 +14,11 @@ import type { DiscoveryReport } from "@/server/services/discovery";
 
 type State = { error?: string; success?: string; report?: DiscoveryReport } | null;
 
-export function DiscoveryForm({ providerKind }: { providerKind: "google_places" | "mock" }) {
+export function DiscoveryForm({
+  providerKind,
+}: {
+  providerKind: "google_places" | "openstreetmap" | "mock";
+}) {
   const [state, formAction, pending] = useActionState<State, FormData>(runDiscoveryAction, null);
 
   return (
