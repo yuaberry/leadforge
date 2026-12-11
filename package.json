@@ -23,7 +23,7 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.56.0",
-    "next": "15.1.6",
+    "next": "15.1.11",
     "postgres": "^3.4.9",
     "qrcode": "^1.5.4",
     "react": "19.0.0",
