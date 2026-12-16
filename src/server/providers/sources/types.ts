@@ -30,6 +30,8 @@ export type RawCompany = {
   category: string | null;
   rating: number | null;
   userRatingCount: number | null;
+  /** E-mail público de contato (quando disponível na fonte). */
+  email?: string | null;
 };
 
 export type SearchResultPage = {

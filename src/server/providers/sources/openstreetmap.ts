@@ -103,6 +103,10 @@ function osmToCompany(element: Record<string, unknown>): RawCompany | null {
   const phone =
     tags.phone ?? tags["contact:phone"] ?? tags["phone:mobile"] ?? tags["contact:mobile"] ?? null;
 
+  // E-mail público de contato (quando disponível no OSM — muitos não têm).
+  const email =
+    tags.email ?? tags["contact:email"] ?? tags["contact:email:public"] ?? null;
+
   return {
     sourceId: "openstreetmap",
     externalId: `osm-${element.type}-${element.id}`,
@@ -113,6 +117,7 @@ function osmToCompany(element: Record<string, unknown>): RawCompany | null {
     category: tags.amenity ?? tags.shop ?? tags.office ?? tags.leisure ?? tags.tourism ?? null,
     rating: null, // OSM não tem avaliações
     userRatingCount: null,
+    email,
   };
 }
 

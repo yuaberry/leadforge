@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 
 import { LeadRecommendations } from "@/components/leads/lead-recommendations";
+import { LeadsLiveUpdater } from "@/components/leads/leads-live-updater";
 import { Pagination } from "@/components/shared/pagination";
 import { StageBadge } from "@/components/leads/stage-badge";
 import { Badge } from "@/components/ui/badge";
@@ -58,7 +59,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Leads</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">Leads</h1>
+            <LeadsLiveUpdater totalInicial={total} />
+          </div>
           <p className="mt-1 text-sm text-muted-foreground">
             Todo lead da sua operação — captura, importação e cadastro manual.
           </p>
